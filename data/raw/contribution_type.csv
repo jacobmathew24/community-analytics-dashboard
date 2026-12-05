@@ -1,0 +1,9 @@
+contribution_type_key,contribution_type_name,contribution_category,base_points
+1,Blog Post,Content,5
+2,Event Talk,Events,10
+3,Webinar Host,Events,8
+4,Code Sample,Content,6
+5,Product Feedback,Product,3
+6,Community Moderation,Community Operations,2
+7,Mentoring Session,Mentoring,4
+8,Documentation Edit,Content,3

@@ -1,0 +1,29 @@
+country_key,country_code,country_name,sub_region,is_eu_member,primary_language,region
+1,DE,Germany,DACH,1,German,EMEA
+2,CH,Switzerland,DACH,0,German,EMEA
+3,AT,Austria,DACH,1,German,EMEA
+4,GB,United Kingdom,UK & Ireland,0,English,EMEA
+5,IE,Ireland,UK & Ireland,1,English,EMEA
+6,FR,France,Western Europe,1,French,EMEA
+7,NL,Netherlands,Western Europe,1,Dutch,EMEA
+8,BE,Belgium,Western Europe,1,Dutch/French,EMEA
+9,IT,Italy,Southern Europe,1,Italian,EMEA
+10,ES,Spain,Southern Europe,1,Spanish,EMEA
+11,PT,Portugal,Southern Europe,1,Portuguese,EMEA
+12,GR,Greece,Southern Europe,1,Greek,EMEA
+13,SE,Sweden,Nordics,1,Swedish,EMEA
+14,DK,Denmark,Nordics,1,Danish,EMEA
+15,NO,Norway,Nordics,0,Norwegian,EMEA
+16,FI,Finland,Nordics,1,Finnish,EMEA
+17,PL,Poland,Central & Eastern Europe,1,Polish,EMEA
+18,CZ,Czechia,Central & Eastern Europe,1,Czech,EMEA
+19,RO,Romania,Central & Eastern Europe,1,Romanian,EMEA
+20,HU,Hungary,Central & Eastern Europe,1,Hungarian,EMEA
+21,AE,United Arab Emirates,Middle East,0,Arabic,EMEA
+22,SA,Saudi Arabia,Middle East,0,Arabic,EMEA
+23,IL,Israel,Middle East,0,Hebrew,EMEA
+24,TR,Turkiye,Middle East,0,Turkish,EMEA
+25,ZA,South Africa,Africa,0,English,EMEA
+26,NG,Nigeria,Africa,0,English,EMEA
+27,KE,Kenya,Africa,0,English,EMEA
+28,EG,Egypt,Africa,0,Arabic,EMEA

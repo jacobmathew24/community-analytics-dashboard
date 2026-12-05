@@ -1,0 +1,1012 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Analytical Data: a community-programme dashboard built from BigQuery dataset P1. Every figure is generated from data/processed by the scripts in this repository.">
+<title>Analytical Data</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: frosted-glass sidebar plus a single column of five views. KPI row first, then member growth, event reach vs member footprint, event portfolio, profile changes. */
+:root {
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ink: #141a2a;
+  --ink-2: #3f4a5f;
+  --ink-3: #5d687c;
+  --accent: #257de0;
+  --accent-ink: #1757ac;
+  --accent-wash: rgba(37, 125, 224, 0.12);
+  --neutral: #7d8799;
+  --neutral-wash: rgba(20, 26, 42, 0.07);
+  --surface: #f4f7fc;
+  --glass: rgba(255, 255, 255, 0.62);
+  --glass-border: rgba(255, 255, 255, 0.82);
+  --hair: rgba(20, 26, 42, 0.08);
+  --axis: rgba(20, 26, 42, 0.22);
+  --shadow: 0 12px 40px rgba(38, 58, 110, 0.10), 0 1px 3px rgba(38, 58, 110, 0.06);
+  --r-card: 20px;
+  --r-tile: 18px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { background: #eaf0fb; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(135deg, #eaf1ff 0%, #f4efff 52%, #e5f5fb 100%);
+  background-attachment: fixed;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px;
+}
+.bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(620px 440px at 10% 6%, rgba(120, 170, 255, 0.38), transparent 70%),
+    radial-gradient(540px 400px at 90% 16%, rgba(190, 160, 255, 0.30), transparent 70%),
+    radial-gradient(660px 480px at 68% 94%, rgba(110, 210, 230, 0.30), transparent 70%);
+}
+.app {
+  position: relative; z-index: 1;
+  display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: 20px;
+  max-width: 1560px; margin: 0 auto; align-items: start;
+}
+.glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: rgba(255, 255, 255, 0.9); }
+}
+
+/* Sidebar */
+.sidebar {
+  position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow: auto;
+  padding: 18px 14px; display: flex; flex-direction: column; gap: 22px;
+}
+.brand { display: flex; align-items: center; gap: 10px; padding: 2px 8px; font-weight: 650; font-size: 16px; letter-spacing: -0.01em; }
+.logo { width: 30px; height: 30px; border-radius: 10px; background: var(--accent); display: grid; place-items: center; flex: none; }
+.nav-group { display: flex; flex-direction: column; gap: 2px; }
+.nav-group + .nav-group { margin-top: 14px; }
+.nav-label { margin: 0 0 4px; padding: 0 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.nav-link { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; color: var(--ink-2); text-decoration: none; font-weight: 500; }
+.nav-link svg { flex: none; }
+.nav-link:hover { background: rgba(255, 255, 255, 0.6); }
+.nav-link[aria-current="true"] { background: var(--accent-wash); color: var(--accent-ink); }
+.nav-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.side-foot { margin-top: auto; padding: 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.5); font-size: 12px; color: var(--ink-3); }
+.side-foot b { display: block; color: var(--ink); font-weight: 600; margin-bottom: 2px; }
+
+/* Main column */
+main { display: flex; flex-direction: column; gap: 30px; min-width: 0; }
+.view { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 20px; min-width: 0; }
+.eyebrow { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-ink); }
+h1 { margin: 2px 0 4px; font-size: 28px; line-height: 1.15; font-weight: 650; letter-spacing: -0.02em; text-wrap: balance; }
+.sub { margin: 0; color: var(--ink-3); max-width: 70ch; }
+.page-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; align-items: flex-end; }
+.head-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(20, 26, 42, 0.08); font-size: 12px; font-weight: 500; color: var(--ink-2); }
+.takeaway { margin: 0; font-size: 12.5px; color: var(--ink-3); max-width: 100ch; }
+
+/* KPI row */
+.kpi { display: grid; grid-template-columns: minmax(280px, 1.25fr) repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto; gap: 14px; }
+.tile { padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; min-width: 0; border-radius: var(--r-tile); }
+.tile .lab { font-size: 12px; font-weight: 500; color: var(--ink-3); }
+.tile .val { font-size: 28px; line-height: 1.1; font-weight: 600; letter-spacing: -0.01em; }
+.tile .row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.tile .muted { font-size: 12px; color: var(--ink-3); }
+.tile .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.hero { grid-row: span 2; padding: 22px 24px; justify-content: space-between; gap: 10px; }
+.hero .val { font-size: 64px; letter-spacing: -0.03em; }
+.hero .spark-wrap { margin-top: 6px; }
+.delta { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.delta.up { background: var(--accent-wash); color: var(--accent-ink); }
+.delta.down { background: var(--neutral-wash); color: var(--ink-2); }
+.coverage .val { font-size: 18px; }
+
+/* Filters */
+.filters { display: flex; flex-wrap: wrap; gap: 12px 26px; align-items: flex-end; }
+.fgroup { display: flex; flex-direction: column; gap: 6px; }
+.flab { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.frow { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill {
+  font: inherit; font-size: 13px; font-weight: 500; line-height: 1.2;
+  padding: 7px 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(20, 26, 42, 0.12); background: rgba(255, 255, 255, 0.58); color: var(--ink-2);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.pill:hover { background: rgba(255, 255, 255, 0.9); }
+.pill[aria-pressed="true"] { background: var(--accent-ink); border-color: var(--accent-ink); color: #fff; }
+.pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+select.pill {
+  appearance: none; -webkit-appearance: none; padding-right: 32px; min-width: 190px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%233f4a5f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
+}
+.pill.reset { background: transparent; border-style: solid; color: var(--accent-ink); }
+.pill.reset[hidden] { display: none; }
+
+/* Cards and grids */
+.card { padding: 18px 20px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.card-title { margin: 0; font-size: 16px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--neutral-wash); flex: none; }
+.seg button { font: inherit; font-size: 12px; font-weight: 500; padding: 4px 11px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(20, 26, 42, 0.12); }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.viz, .tbl { min-width: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 6px; font-size: 12px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.key-bar { width: 12px; height: 8px; border-radius: 2px; }
+.key-line { width: 16px; height: 0; border-top: 2px solid; border-radius: 2px; }
+.note { margin: 0; font-size: 12px; color: var(--ink-3); }
+.grid-2 { display: grid; gap: 14px; align-items: start; min-width: 0; }
+.grid-growth { grid-template-columns: minmax(0, 1.6fr) minmax(220px, 1fr); }
+.grid-reach { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+.grid-port { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+.grid-changes { grid-template-columns: minmax(0, 1.6fr) minmax(220px, 1fr); }
+.stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.stat-list { display: flex; flex-direction: column; gap: 14px; }
+.stat-tile { padding: 16px 18px; border-radius: var(--r-tile); display: flex; flex-direction: column; gap: 4px; }
+.stat-tile .lab { font-size: 12px; font-weight: 500; color: var(--ink-3); }
+.stat-tile .val { font-size: 28px; font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; }
+.stat-tile .muted { font-size: 12px; color: var(--ink-3); }
+
+/* SVG chart text and marks */
+svg text { font-family: var(--font); font-variant-numeric: tabular-nums; fill: var(--ink-2); }
+svg .tick { font-size: 11px; fill: var(--ink-3); }
+svg .lab { font-size: 12px; }
+svg .lab-strong { font-size: 12px; font-weight: 600; fill: var(--ink); }
+svg .axis-title { font-size: 11px; fill: var(--ink-3); letter-spacing: 0.02em; }
+svg .cap { font-size: 11px; fill: var(--ink-3); }
+svg .grid { stroke: var(--hair); stroke-width: 1; }
+svg .axis { stroke: var(--axis); stroke-width: 1; }
+svg .m-acc { fill: var(--accent); }
+svg .m-neu { fill: var(--neutral); }
+svg .partial { opacity: 0.42; }
+svg .hit { fill: transparent; }
+svg .hit:hover, svg .hit:focus { fill: rgba(37, 125, 224, 0.07); outline: none; }
+svg .hit:focus-visible { stroke: var(--accent); stroke-width: 2; }
+svg g > :not(.hit) { pointer-events: none; }
+svg .ring { stroke: var(--surface); stroke-width: 2; }
+svg .cross { stroke: var(--axis); stroke-width: 1; }
+svg .divider { stroke: var(--axis); stroke-width: 1; }
+
+/* Tooltip */
+.tip {
+  position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; min-width: 150px; max-width: 280px;
+  padding: 10px 12px; border-radius: 12px; font-size: 12px;
+  background: rgba(255, 255, 255, 0.92); border: 1px solid rgba(20, 26, 42, 0.10);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgba(38, 58, 110, 0.18);
+}
+.tip-title { font-weight: 600; margin-bottom: 6px; color: var(--ink); }
+.tip-row { display: flex; align-items: baseline; gap: 8px; padding: 1px 0; }
+.tip-row b { font-weight: 650; color: var(--ink); }
+.tip-row span { color: var(--ink-3); }
+.tip-key { width: 10px; height: 0; border-top: 3px solid; border-radius: 2px; align-self: center; flex: none; }
+
+/* Table view */
+.tbl-wrap { overflow-x: auto; max-height: 560px; overflow-y: auto; }
+table.dt { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.dt th, table.dt td { padding: 7px 10px; border-bottom: 1px solid var(--hair); text-align: left; white-space: nowrap; }
+table.dt th { position: sticky; top: 0; background: rgba(244, 247, 252, 0.96); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+table.dt .num { text-align: right; }
+
+/* Methodology */
+.method { padding: 20px 22px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 32px; }
+.method h3 { margin: 0 0 6px; font-size: 13px; font-weight: 650; }
+.method p, .method li { margin: 0; font-size: 12.5px; color: var(--ink-2); }
+.method ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.sql { padding: 6px 22px 6px; }
+.sql summary { cursor: pointer; padding: 12px 0; font-weight: 600; font-size: 13px; border-radius: 8px; }
+.sql summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sql pre { margin: 0 0 14px; overflow-x: auto; max-height: 420px; overflow-y: auto; padding: 14px; border-radius: 12px; background: rgba(20, 26, 42, 0.05); }
+.sql pre code { background: none; padding: 0; font-size: 11.5px; line-height: 1.55; white-space: pre; }
+code { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 12px; background: rgba(20, 26, 42, 0.06); padding: 1px 5px; border-radius: 5px; }
+
+@media (max-width: 1100px) {
+  .kpi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hero { grid-column: 1 / -1; grid-row: auto; }
+  .grid-reach, .grid-port { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: static; max-height: none; flex-direction: column; gap: 12px; }
+  .sidebar nav { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .nav-group + .nav-group { margin-top: 0; }
+  .side-foot { display: none; }
+  .grid-growth, .grid-changes { grid-template-columns: minmax(0, 1fr); }
+  .stat-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+  .method { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero .val { font-size: 52px; }
+  h1 { font-size: 24px; }
+  select.pill { min-width: 0; width: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="bg" aria-hidden="true"></div>
+<div class="app">
+  <aside class="sidebar glass" aria-label="Dashboard navigation">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="1.5" y="8" width="3" height="6.5" rx="1" fill="#fff"/><rect x="6.5" y="4.5" width="3" height="10" rx="1" fill="#fff"/><rect x="11.5" y="1.5" width="3" height="13" rx="1" fill="#fff"/></svg></span>
+      <span>Analytical Data</span>
+    </div>
+    <nav>
+      <div class="nav-group">
+        <p class="nav-label">Overview</p>
+        <a class="nav-link" href="#summary"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5" rx="1.2"/><rect x="9" y="2" width="5" height="5" rx="1.2"/><rect x="2" y="9" width="5" height="5" rx="1.2"/><rect x="9" y="9" width="5" height="5" rx="1.2"/></svg>Summary</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-label">Members</p>
+        <a class="nav-link" href="#growth"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12l4-4 3 3 5-6"/><path d="M10 5h4v4"/></svg>Member growth</a>
+        <a class="nav-link" href="#changes"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h9l-2.5-2.5M13 11H4l2.5 2.5"/></svg>Profile changes</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-label">Events</p>
+        <a class="nav-link" href="#reach"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14s4.5-3.8 4.5-7.5a4.5 4.5 0 10-9 0C3.5 10.2 8 14 8 14z"/><circle cx="8" cy="6.5" r="1.6"/></svg>Reach by country</a>
+        <a class="nav-link" href="#portfolio"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>Event portfolio</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-label">Reference</p>
+        <a class="nav-link" href="#method"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h7l3 3v8H3z"/><path d="M5.5 8h5M5.5 10.5h5"/></svg>Methodology</a>
+      </div>
+    </nav>
+    <div class="side-foot"><b>BigQuery dataset P1</b>Loaded through 17 Sep 2026. Window starts 1 Apr 2025.</div>
+  </aside>
+
+  <main>
+    <section id="summary" class="view">
+      <header class="page-head">
+        <div>
+          <p class="eyebrow">Community programme</p>
+          <h1>Are events keeping pace with membership?</h1>
+          <p class="sub">Members and events from 1 Apr 2025 to 17 Sep 2026. Each figure is for Q2 2026, the latest closed quarter, with the change on Q1 2026 and on Q2 2025.</p>
+        </div>
+        <div class="head-chips"><span class="chip">Q2 2026 vs Q1 2026</span><span class="chip">Q3 2026 in progress</span></div>
+      </header>
+      <div class="kpi" id="kpi"></div>
+      <p class="takeaway" id="t-kpi"></p>
+    </section>
+
+    <section id="growth" class="view">
+      <p class="eyebrow">Member growth</p>
+      <div class="filters" id="filters"></div>
+      <div class="grid-2 grid-growth">
+        <article class="card glass" id="c-growth">
+          <div class="card-head"><h3 class="card-title"></h3>
+            <div class="seg" role="group" aria-label="Show as"><button type="button" data-v="chart" aria-pressed="true">Chart</button><button type="button" data-v="table" aria-pressed="false">Table</button></div></div>
+          <div class="viz"></div><div class="tbl" hidden></div>
+          <p class="note">Members already present on 1 Apr 2025 are counted as legacy and left out of the bars.</p>
+        </article>
+        <div class="stat-list" id="growth-tiles"></div>
+      </div>
+      <p class="takeaway" id="t-growth"></p>
+    </section>
+
+    <section id="changes" class="view">
+      <p class="eyebrow">Profile changes</p>
+      <div class="grid-2 grid-changes">
+        <article class="card glass" id="c-changes">
+          <div class="card-head"><h3 class="card-title"></h3>
+            <div class="seg" role="group" aria-label="Show as"><button type="button" data-v="chart" aria-pressed="true">Chart</button><button type="button" data-v="table" aria-pressed="false">Table</button></div></div>
+          <div class="viz"></div><div class="tbl" hidden></div>
+          <p class="note">A profile change is a member's second profile version. It is dated by that version's start date.</p>
+        </article>
+        <div class="stat-list" id="changes-tiles"></div>
+      </div>
+      <p class="takeaway" id="t-changes"></p>
+    </section>
+
+    <section id="reach" class="view">
+      <p class="eyebrow">Event reach by country</p>
+      <div class="grid-2 grid-reach">
+        <article class="card glass" id="c-country">
+          <div class="card-head"><h3 class="card-title"></h3>
+            <div class="seg" role="group" aria-label="Show as"><button type="button" data-v="chart" aria-pressed="true">Chart</button><button type="button" data-v="table" aria-pressed="false">Table</button></div></div>
+          <div class="viz"></div><div class="tbl" hidden></div>
+          <p class="note" id="n-country"></p>
+        </article>
+        <div class="stack">
+          <article class="card glass" id="c-seats">
+            <div class="card-head"><h3 class="card-title"></h3>
+              <div class="seg" role="group" aria-label="Show as"><button type="button" data-v="chart" aria-pressed="true">Chart</button><button type="button" data-v="table" aria-pressed="false">Table</button></div></div>
+            <div class="viz"></div><div class="tbl" hidden></div>
+            <p class="note">Seats are capacity offered. The data has no registration or attendance table.</p>
+          </article>
+          <div class="stat-list" id="reach-tiles"></div>
+        </div>
+      </div>
+      <p class="takeaway" id="t-reach"></p>
+    </section>
+
+    <section id="portfolio" class="view">
+      <p class="eyebrow">Event portfolio</p>
+      <div class="grid-2 grid-port">
+        <article class="card glass" id="c-types">
+          <div class="card-head"><h3 class="card-title"></h3>
+            <div class="seg" role="group" aria-label="Show as"><button type="button" data-v="chart" aria-pressed="true">Chart</button><button type="button" data-v="table" aria-pressed="false">Table</button></div></div>
+          <div class="viz"></div><div class="tbl" hidden></div>
+          <p class="note">The 3 flagship events are left out because their capacity sits on their 15 sessions, which appear here as Flagship Session. Upcoming events are excluded.</p>
+        </article>
+        <article class="card glass" id="c-org">
+          <div class="card-head"><h3 class="card-title"></h3>
+            <div class="seg" role="group" aria-label="Show as"><button type="button" data-v="chart" aria-pressed="true">Chart</button><button type="button" data-v="table" aria-pressed="false">Table</button></div></div>
+          <div class="viz"></div><div class="tbl" hidden></div>
+          <p class="note">Top-level events only, so a flagship event counts once.</p>
+        </article>
+      </div>
+      <p class="takeaway" id="t-port"></p>
+    </section>
+
+    <section id="method" class="view">
+      <p class="eyebrow">Methodology</p>
+      <div class="method glass">
+        <div>
+          <h3>Window and quarters</h3>
+          <p>The Date table starts on 1 Apr 2025, so nothing earlier is included. Data is loaded through 17 Sep 2026, which leaves Q3 2026 with 79 of 92 days. Q3 2026 is plotted as a faded bar or left out, and never compared with a closed quarter.</p>
+        </div>
+        <div>
+          <h3>Members</h3>
+          <ul>
+            <li>Members are distinct <code>member_id</code> values. Their current profile is the row with <code>is_current = 1</code>.</li>
+            <li>Joined quarter is the start of version 1. The 2,700 members flagged <code>is_legacy_member = 1</code> all start on 1 Apr 2025, so they are treated as already present.</li>
+            <li>Members at quarter end is legacy plus everyone who joined up to that quarter. The data has no leaving date, so the count never falls.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Events and seats</h3>
+          <ul>
+            <li>Events held excludes the one event flagged <code>is_upcoming_at_extract</code>.</li>
+            <li>Events are counted once at top level (no parent). Seats sum <code>capacity</code> across all rows, so flagship sessions carry the seats and their parent carries none.</li>
+            <li>Seats per 100 members divides seats offered in a quarter by members at that quarter's end.</li>
+            <li>Only in-person and hybrid events have a host country. Virtual events do not, so country views count the other two formats.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Left out on purpose</h3>
+          <ul>
+            <li>Channel and Contribution type: no table references them, so there is nothing to count.</li>
+            <li>Level, segment and topic keys have no lookup table, so levels show as raw keys.</li>
+            <li>No attendance, registration, leaving date or target exists, so none is shown or drawn as a target line.</li>
+            <li>Filters use each member's current country, department group and level key.</li>
+          </ul>
+          <p style="margin-top:8px">Every figure comes from the SQL below, run against dataset P1, and is written to <code>data.js</code> by the repository scripts. Figures are a snapshot taken from those queries.</p>
+        </div>
+      </div>
+      <details class="sql glass"><summary>SQL behind every figure</summary><pre><code>-- Analytical Data | BigQuery Standard SQL | dataset P1
+-- Run in the BigQuery console (project selected) or: bq query --use_legacy_sql=false &lt; this_file.sql
+-- Window: the Date table starts on 2025-04-01 and every query filters on date &gt;= '2025-04-01'.
+-- Q3 2026 is in progress (Date.is_loaded = 1 through 2026-09-17), so it is flagged partial downstream.
+-- Output saved as: data/processed/quarter_series.csv
+
+-- 1. Quarter series: new members, members at quarter end, events held, seats offered, host countries
+WITH q AS (
+  SELECT quarter_label, MIN(date) AS qstart, SUM(is_loaded) AS loaded_days, COUNT(*) AS days
+  FROM `P1.Date` WHERE date &gt;= '2025-04-01' GROUP BY quarter_label),
+joined AS (
+  SELECT d.quarter_label, COUNT(*) AS n_joined
+  FROM `P1.Member` m
+  JOIN `P1.Date` d ON d.date_key = m.effective_from_date_key
+  WHERE m.version_number = 1 AND m.is_legacy_member = 0 GROUP BY 1),
+legacy AS (SELECT COUNT(*) AS n FROM `P1.Member` WHERE version_number = 1 AND is_legacy_member = 1),
+ev AS (
+  SELECT d.quarter_label,
+    COUNTIF(e.parent_event_key IS NULL) AS events,
+    SUM(e.capacity) AS seats,
+    SUM(IF(e.event_format = 'In-person', e.capacity, 0)) AS seats_inperson,
+    SUM(IF(e.event_format = 'Virtual', e.capacity, 0)) AS seats_virtual,
+    SUM(IF(e.event_format = 'Hybrid', e.capacity, 0)) AS seats_hybrid,
+    COUNT(DISTINCT IF(e.parent_event_key IS NULL, e.host_country_key, NULL)) AS host_countries
+  FROM `P1.Event` e
+  JOIN `P1.Date` d ON d.date_key = e.event_start_date_key
+  WHERE e.is_upcoming_at_extract = 0 AND d.date &gt;= '2025-04-01' GROUP BY 1)
+SELECT q.quarter_label, q.loaded_days, q.days,
+  IFNULL(joined.n_joined, 0) AS joined,
+  legacy.n + SUM(IFNULL(joined.n_joined, 0)) OVER (ORDER BY q.qstart) AS members_end,
+  ev.events, ev.seats, ev.seats_inperson, ev.seats_virtual, ev.seats_hybrid, ev.host_countries
+FROM q LEFT JOIN joined USING (quarter_label) LEFT JOIN ev USING (quarter_label) CROSS JOIN legacy
+ORDER BY q.qstart;
+
+-- Analytical Data | BigQuery Standard SQL | dataset P1
+-- Run in the BigQuery console (project selected) or: bq query --use_legacy_sql=false &lt; this_file.sql
+-- Window: the Date table starts on 2025-04-01 and every query filters on date &gt;= '2025-04-01'.
+-- Q3 2026 is in progress (Date.is_loaded = 1 through 2026-09-17), so it is flagged partial downstream.
+-- Output saved as: data/processed/country_reach.csv
+
+-- 2. Share of members against share of events held, by country
+--    Members use the current profile (is_current = 1). Events are top-level, held, and have a host country (virtual events have none).
+WITH mem AS (
+  SELECT country_key, COUNT(*) AS members FROM `P1.Member` WHERE is_current = 1 GROUP BY 1),
+ev AS (
+  SELECT e.host_country_key AS country_key, COUNT(*) AS events
+  FROM `P1.Event` e
+  JOIN `P1.Date` d ON d.date_key = e.event_start_date_key
+  WHERE e.parent_event_key IS NULL AND e.host_country_key IS NOT NULL AND e.is_upcoming_at_extract = 0 AND d.date &gt;= '2025-04-01'
+  GROUP BY 1)
+SELECT c.country_name, c.country_code, mem.members, IFNULL(ev.events, 0) AS events,
+  ROUND(100 * mem.members / SUM(mem.members) OVER (), 2) AS member_share_pct,
+  ROUND(100 * IFNULL(ev.events, 0) / SUM(IFNULL(ev.events, 0)) OVER (), 2) AS event_share_pct,
+  ROUND(100 * mem.members / SUM(mem.members) OVER () - 100 * IFNULL(ev.events, 0) / SUM(IFNULL(ev.events, 0)) OVER (), 2) AS gap_pp
+FROM `P1.Country` c
+JOIN mem ON mem.country_key = c.country_key
+LEFT JOIN ev ON ev.country_key = c.country_key
+ORDER BY gap_pp DESC;
+
+-- Analytical Data | BigQuery Standard SQL | dataset P1
+-- Run in the BigQuery console (project selected) or: bq query --use_legacy_sql=false &lt; this_file.sql
+-- Window: the Date table starts on 2025-04-01 and every query filters on date &gt;= '2025-04-01'.
+-- Q3 2026 is in progress (Date.is_loaded = 1 through 2026-09-17), so it is flagged partial downstream.
+-- Output saved as: data/processed/event_types.csv (first query) and data/processed/organizers.csv (second query)
+
+-- 3. Event portfolio: by type (flagship events carry no capacity, their sessions do) and by organiser
+SELECT e.event_type AS name, COUNT(*) AS events, SUM(e.capacity) AS seats, ROUND(AVG(e.capacity), 1) AS avg_seats
+FROM `P1.Event` e JOIN `P1.Date` d ON d.date_key = e.event_start_date_key
+WHERE e.event_type != 'Flagship Event' AND e.is_upcoming_at_extract = 0 AND d.date &gt;= '2025-04-01' GROUP BY 1
+ORDER BY avg_seats DESC;
+
+SELECT e.organizer_type AS name, COUNT(*) AS events
+FROM `P1.Event` e JOIN `P1.Date` d ON d.date_key = e.event_start_date_key
+WHERE e.parent_event_key IS NULL AND e.is_upcoming_at_extract = 0 AND d.date &gt;= '2025-04-01' GROUP BY 1
+ORDER BY events DESC;
+
+-- Analytical Data | BigQuery Standard SQL | dataset P1
+-- Run in the BigQuery console (project selected) or: bq query --use_legacy_sql=false &lt; this_file.sql
+-- Window: the Date table starts on 2025-04-01 and every query filters on date &gt;= '2025-04-01'.
+-- Q3 2026 is in progress (Date.is_loaded = 1 through 2026-09-17), so it is flagged partial downstream.
+-- Output saved as: data/processed/profile_changes.csv
+
+-- 4. Profile changes: members with a second profile version, dated by the start of that version
+WITH v1 AS (SELECT * FROM `P1.Member` WHERE version_number = 1),
+v2 AS (SELECT * FROM `P1.Member` WHERE version_number = 2)
+SELECT d.quarter_label,
+  COUNT(*) AS profile_changes,
+  COUNTIF(a.level_key != b.level_key) AS level_changes,
+  COUNTIF(b.level_key - a.level_key = 1) AS level_step_up_one,
+  COUNTIF(a.is_legacy_member = 1) AS legacy_members,
+  COUNTIF(a.country_key != b.country_key) AS country_changes,
+  COUNTIF(a.country_key = b.country_key AND a.department_key = b.department_key AND a.level_key = b.level_key AND a.segment_key = b.segment_key) AS no_tracked_change
+FROM v1 a JOIN v2 b ON a.member_id = b.member_id
+JOIN `P1.Date` d ON d.date_key = b.effective_from_date_key
+GROUP BY d.quarter_label ORDER BY MIN(d.date);
+
+-- Analytical Data | BigQuery Standard SQL | dataset P1
+-- Run in the BigQuery console (project selected) or: bq query --use_legacy_sql=false &lt; this_file.sql
+-- Window: the Date table starts on 2025-04-01 and every query filters on date &gt;= '2025-04-01'.
+-- Q3 2026 is in progress (Date.is_loaded = 1 through 2026-09-17), so it is flagged partial downstream.
+-- Output saved as: data/processed/member_cube.csv
+
+-- 5. Member cube behind the filters: current country, department group and level key, split by the quarter the member joined
+--    cohort 0 = legacy (present on 2025-04-01), 1 = Q2 2025 ... 6 = Q3 2026. One row per country, group, level.
+WITH v1 AS (SELECT member_id, effective_from_date_key AS k, is_legacy_member AS lg FROM `P1.Member` WHERE version_number = 1),
+cur AS (SELECT member_id, country_key, department_key, level_key FROM `P1.Member` WHERE is_current = 1),
+j AS (
+  SELECT cur.country_key, cur.department_key, cur.level_key,
+    IF(v1.lg = 1, 0, CASE d.quarter_label WHEN 'Q2 2025' THEN 1 WHEN 'Q3 2025' THEN 2 WHEN 'Q4 2025' THEN 3 WHEN 'Q1 2026' THEN 4 WHEN 'Q2 2026' THEN 5 WHEN 'Q3 2026' THEN 6 END) AS cohort
+  FROM cur JOIN v1 USING (member_id) JOIN `P1.Date` d ON d.date_key = v1.k)
+SELECT c.country_code, dep.department_group, j.level_key,
+  COUNTIF(cohort = 0) AS legacy, COUNTIF(cohort = 1) AS q2_2025, COUNTIF(cohort = 2) AS q3_2025, COUNTIF(cohort = 3) AS q4_2025,
+  COUNTIF(cohort = 4) AS q1_2026, COUNTIF(cohort = 5) AS q2_2026, COUNTIF(cohort = 6) AS q3_2026
+FROM j JOIN `P1.Country` c USING (country_key)
+JOIN `P1.Department` dep USING (department_key)
+GROUP BY 1, 2, 3 ORDER BY 1, 2, 3;
+
+-- Analytical Data | BigQuery Standard SQL | dataset P1
+-- Run in the BigQuery console (project selected) or: bq query --use_legacy_sql=false &lt; this_file.sql
+-- Window: the Date table starts on 2025-04-01 and every query filters on date &gt;= '2025-04-01'.
+-- Q3 2026 is in progress (Date.is_loaded = 1 through 2026-09-17), so it is flagged partial downstream.
+-- Output saved as: data/processed/upcoming_events.csv
+
+-- 6. Events flagged as upcoming at extract time. They are excluded from every event metric and named in a dashboard note.
+SELECT e.event_id, e.event_type, e.host_city, c.country_name,
+  PARSE_DATE('%Y%m%d', CAST(e.event_start_date_key AS STRING)) AS start_date
+FROM `P1.Event` e
+LEFT JOIN `P1.Country` c ON c.country_key = e.host_country_key
+WHERE e.is_upcoming_at_extract = 1
+ORDER BY e.event_start_date_key;</code></pre></details>
+    </section>
+  </main>
+</div>
+<div id="tip" class="tip" role="tooltip" hidden></div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+'use strict';
+
+/* ============ Data: window.DASH_DATA, written by scripts/build_dashboard_data.py (see data.js) ============ */
+var D = window.DASH_DATA;
+if (!D) { document.body.insertAdjacentHTML('afterbegin', '<p style="padding:24px;font:14px system-ui">data.js did not load. Keep dashboard/data.js next to index.html.</p>'); return; }
+var Q = D.quarters, LOADED_DAYS = D.loadedDays, QUARTER_DAYS = D.quarterDays, QD = D.qd;
+var LEGACY = D.legacy, TOTAL_MEMBERS = D.totalMembers, CH = D.ch;
+// [country, code, current members, events held with a host country (top-level)]
+var COUNTRIES = D.countries;
+var UPCOMING = D.upcoming;
+// [event type, events held, seats offered]
+var TYPES = D.types;
+// [organizer, top-level events held]
+var ORGS = D.orgs;
+// Member cube rows: [country code, department group initial, level key, legacy, then members joined in each quarter]
+var CELLS = D.cells.map(function (r) { return { cc: r[0], g: r[1], lv: r[2], c: r.slice(3) }; });
+var GROUPS = [['ALL', 'All'], ['T', 'Technology'], ['S', 'Services'], ['B', 'Business'], ['A', 'Academia']];
+var GROUP_NAME = { T: 'Technology', S: 'Services', B: 'Business', A: 'Academia' };
+var CODE_NAME = {}; COUNTRIES.forEach(function (c) { CODE_NAME[c[1]] = c[0]; });
+
+/* ============ Helpers ============ */
+var NS = 'http://www.w3.org/2000/svg';
+function el(t, a, kids) { var n = document.createElement(t); a = a || {}; for (var k in a) { if (k === 'text') n.textContent = a[k]; else n.setAttribute(k, a[k]); } (kids || []).forEach(function (c) { n.append(c); }); return n; }
+function sv(t, a, kids) { var n = document.createElementNS(NS, t); a = a || {}; for (var k in a) { if (k === 'text') n.textContent = a[k]; else n.setAttribute(k, a[k]); } (kids || []).forEach(function (c) { n.append(c); }); return n; }
+function txt(x, y, s, cls, anchor) { return sv('text', { x: x, y: y, 'class': cls || 'lab', 'text-anchor': anchor || 'start', text: s }); }
+var nf = new Intl.NumberFormat('en-US');
+function f0(n) { return nf.format(Math.round(n)); }
+function pc(a, b) { return b ? (a - b) / b * 100 : null; }
+function minus(s) { return String(s).replace('-', '−'); }
+function qshort(q) { return q.replace(/ 20(\d\d)$/, ' $1'); }
+function niceScale(max, n) {
+  var raw = max / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), norm = raw / mag;
+  var step = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10) * mag;
+  var top = Math.ceil(max / step - 1e-9) * step, ticks = [];
+  for (var v = 0; v <= top + 1e-9; v += step) ticks.push(+v.toFixed(6));
+  return { top: top, ticks: ticks };
+}
+function hbarPath(x, y, w, h, r) { if (w <= 0) return ''; r = Math.min(r, w, h / 2); return 'M' + x + ',' + y + ' H' + (x + w - r) + ' Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + r) + ' V' + (y + h - r) + ' Q' + (x + w) + ',' + (y + h) + ' ' + (x + w - r) + ',' + (y + h) + ' H' + x + ' Z'; }
+function vbarPath(x, yb, w, h, r, roundTop) { if (h <= 0) return ''; r = roundTop ? Math.min(r, h, w / 2) : 0; var y = yb - h; return 'M' + x + ',' + yb + ' V' + (y + r) + ' Q' + x + ',' + y + ' ' + (x + r) + ',' + y + ' H' + (x + w - r) + ' Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + r) + ' V' + yb + ' Z'; }
+function deltaPill(p) { var up = p >= 0; return el('span', { 'class': 'delta ' + (up ? 'up' : 'down'), text: (up ? '▲ ' : '▼ ') + Math.abs(p).toFixed(1) + '%' }); }
+function signedPct(p) { return (p >= 0 ? '▲ ' : '▼ ') + Math.abs(p).toFixed(0) + '%'; }
+function nm(n) { return n === 'United Kingdom' ? 'the United Kingdom' : n; }
+function listJoin(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+function sum(a) { return a.reduce(function (x, y) { return x + y; }, 0); }
+
+/* Tooltip: one element, every value also reachable through the table view */
+var tip = document.getElementById('tip');
+function placeTip(e) {
+  var pad = 14, x = e.clientX + pad, y = e.clientY + pad, w = tip.offsetWidth, h = tip.offsetHeight;
+  if (x + w > innerWidth - 8) x = e.clientX - w - pad;
+  if (y + h > innerHeight - 8) y = e.clientY - h - pad;
+  tip.style.transform = 'translate(' + Math.max(8, x) + 'px,' + Math.max(8, y) + 'px)';
+}
+function showTip(pt, c) {
+  tip.replaceChildren();
+  if (c.title) tip.append(el('div', { 'class': 'tip-title', text: c.title }));
+  c.rows.forEach(function (r) {
+    var row = el('div', { 'class': 'tip-row' });
+    if (r.key) { var k = el('i', { 'class': 'tip-key' }); k.style.borderTopColor = r.key; row.append(k); }
+    row.append(el('b', { text: r.value }), el('span', { text: r.name }));
+    tip.append(row);
+  });
+  tip.hidden = false; placeTip(pt);
+}
+function hideTip() { tip.hidden = true; }
+function bindHit(node, content, on, off) {
+  function fromRect() { var r = node.getBoundingClientRect(); return { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }; }
+  node.addEventListener('pointerenter', function (e) { showTip(e, content()); if (on) on(e); });
+  node.addEventListener('pointermove', function (e) { if (!tip.hidden) placeTip(e); if (on && node.dataset.track) on(e); });
+  node.addEventListener('pointerleave', function () { hideTip(); if (off) off(); });
+  node.addEventListener('focus', function () { showTip(fromRect(), content()); if (on) on(fromRect()); });
+  node.addEventListener('blur', function () { hideTip(); if (off) off(); });
+}
+var C_ACC = 'var(--accent)', C_NEU = 'var(--neutral)';
+function legend(items) {
+  var d = el('div', { 'class': 'legend' });
+  items.forEach(function (i) {
+    var s = el('span'); var k = el('i', { 'class': i.line ? 'key-line' : 'key-bar' });
+    if (i.line) k.style.borderTopColor = i.color; else k.style.background = i.color;
+    s.append(k, document.createTextNode(i.label)); d.append(s);
+  });
+  return d;
+}
+function buildTable(t) {
+  var tb = el('table', { 'class': 'dt' }), th = el('thead'), tr = el('tr');
+  t.cols.forEach(function (c, i) { var h = el('th', { scope: 'col', text: c }); if (i > 0) h.className = 'num'; tr.append(h); });
+  th.append(tr);
+  var body = el('tbody');
+  t.rows.forEach(function (r) { var tr2 = el('tr'); r.forEach(function (v, i) { var td = el('td', { text: String(v) }); if (i > 0) td.className = 'num'; tr2.append(td); }); body.append(tr2); });
+  tb.append(th, body);
+  var w = el('div', { 'class': 'tbl-wrap' }); w.append(tb); return w;
+}
+var cards = [];
+function chartCard(id, cfg) {
+  var root = document.getElementById(id), viz = root.querySelector('.viz'), tbl = root.querySelector('.tbl'), ttl = root.querySelector('.card-title');
+  var btns = Array.prototype.slice.call(root.querySelectorAll('.seg button')), mode = 'chart', w = 0;
+  function run() {
+    if (cfg.title) ttl.textContent = cfg.title();
+    if (mode === 'chart') { var nw = Math.floor(viz.clientWidth); if (!nw) return; w = nw; viz.replaceChildren(cfg.draw(nw)); }
+    else tbl.replaceChildren(buildTable(cfg.table()));
+  }
+  new ResizeObserver(function () { if (mode === 'chart') { var nw = Math.floor(viz.clientWidth); if (nw && nw !== w) run(); } }).observe(viz);
+  btns.forEach(function (b) { b.addEventListener('click', function () { mode = b.dataset.v; btns.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); viz.hidden = mode !== 'chart'; tbl.hidden = mode !== 'table'; hideTip(); run(); }); });
+  var api = { refresh: function () { w = 0; run(); } };
+  cards.push(api); run(); return api;
+}
+function statTile(label, value, sub) {
+  var t = el('div', { 'class': 'stat-tile glass' });
+  t.append(el('div', { 'class': 'lab', text: label }), el('div', { 'class': 'val', text: value }), el('div', { 'class': 'muted', text: sub }));
+  return t;
+}
+
+/* ============ Derived series ============ */
+var M = QD.membersEnd;
+var S100 = QD.seats.map(function (s, i) { return s / M[i] * 100; });
+var ONSITE = QD.seatsInperson.map(function (s, i) { return s + QD.seatsHybrid[i]; });
+var ONSITE100 = ONSITE.map(function (s, i) { return s / M[i] * 100; });
+var VIRT100 = QD.seatsVirtual.map(function (s, i) { return s / M[i] * 100; });
+var CUR = 4, PREV = 3, YAGO = 0;
+var TOTAL_E = sum(COUNTRIES.map(function (c) { return c[3]; }));
+var CR = COUNTRIES.map(function (c) { var ms = c[2] / TOTAL_MEMBERS * 100, es = c[3] / TOTAL_E * 100; return { name: c[0], code: c[1], m: c[2], e: c[3], ms: ms, es: es, gap: ms - es }; }).sort(function (a, b) { return b.gap - a.gap; });
+
+/* ============ 1. KPI row ============ */
+(function () {
+  var spec = [
+    { label: 'Event seats per 100 members', v: S100, hero: true,
+      note: 'Seats offered at events in Q2 2026 (' + f0(QD.seats[CUR]) + ') for every 100 members at quarter end (' + f0(M[CUR]) + ').',
+      cap: 'Seats per 100 members at the end of each closed quarter, Q2 2025 to Q2 2026' },
+    { label: 'Members', v: M },
+    { label: 'New members', v: QD.joined },
+    { label: 'Events held', v: QD.events },
+    { label: 'Event seats offered', v: QD.seats },
+    { label: 'Countries hosting an event', v: QD.hostCountries }
+  ];
+  var root = document.getElementById('kpi');
+  function spark(vals, w, h) {
+    var pad = 6, mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+    var x = function (i) { return pad + i * (w - 2 * pad) / (vals.length - 1); };
+    var y = function (v) { return h - pad - (v - mn) / ((mx - mn) || 1) * (h - 2 * pad); };
+    var d = vals.map(function (v, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1); }).join(' ');
+    var s = sv('svg', { viewBox: '0 0 ' + w + ' ' + h, width: w, height: h, role: 'img', 'aria-label': 'Trend over the five closed quarters, Q2 2025 to Q2 2026' });
+    s.append(sv('path', { d: d, fill: 'none', stroke: 'var(--neutral)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+    var last = vals.length - 1;
+    s.append(sv('circle', { cx: x(last), cy: y(vals[last]), r: 4, fill: 'var(--accent)', 'class': 'ring' }));
+    return s;
+  }
+  spec.forEach(function (k) {
+    var vals = k.v.slice(0, 5), cur = vals[CUR], prev = vals[PREV], ago = vals[YAGO];
+    var t = el('div', { 'class': 'tile glass' + (k.hero ? ' hero' : '') });
+    var head = el('div', { 'class': 'top' });
+    head.append(el('div', { 'class': 'lab', text: k.label }));
+    if (!k.hero) { var sw = el('div'); sw.append(spark(vals, 64, 26)); head.append(sw); }
+    t.append(head, el('div', { 'class': 'val', text: f0(cur) }));
+    var row = el('div', { 'class': 'row' });
+    row.append(deltaPill(pc(cur, prev)), el('span', { 'class': 'muted', text: 'vs Q1 2026' }));
+    t.append(row);
+    t.append(el('div', { 'class': 'muted', text: signedPct(pc(cur, ago)) + ' vs Q2 2025' }));
+    if (k.hero) {
+      t.append(el('div', { 'class': 'muted', text: k.note }));
+      var sp = el('div', { 'class': 'spark-wrap' }); sp.append(spark(vals, 240, 54)); t.append(sp);
+      t.append(el('div', { 'class': 'muted', text: k.cap }));
+    }
+    root.append(t);
+  });
+  var cov = el('div', { 'class': 'tile glass coverage' });
+  cov.append(el('div', { 'class': 'lab', text: 'Data coverage' }), el('div', { 'class': 'val', text: 'Through 17 Sep 2026' }),
+    el('div', { 'class': 'muted', text: 'Q3 2026 has 79 of 92 days loaded. It is kept out of every quarter comparison.' }));
+  root.append(cov);
+  var g = pc(M[CUR], M[PREV]), yoy = pc(S100[CUR], S100[YAGO]);
+  document.getElementById('t-kpi').textContent = 'Members grew ' + g.toFixed(1) + '% in Q2 2026, but event seats per 100 members are ' + Math.abs(yoy).toFixed(1) + '% below Q2 2025 (' + f0(S100[CUR]) + ' against ' + f0(S100[YAGO]) + '). Flagship events fall in Q2 2025, Q4 2025 and Q2 2026, so the year-ago comparison is fairer than the quarterly one.';
+})();
+
+/* ============ 2. Member growth (filterable) ============ */
+var F = { cc: 'ALL', g: 'ALL', lv: 'ALL' };
+function selectCohorts() {
+  var s = [0, 0, 0, 0, 0, 0, 0];
+  CELLS.forEach(function (c) {
+    if (F.cc !== 'ALL' && c.cc !== F.cc) return;
+    if (F.g !== 'ALL' && c.g !== F.g) return;
+    if (F.lv !== 'ALL' && c.lv !== F.lv) return;
+    for (var i = 0; i < 7; i++) s[i] += c.c[i];
+  });
+  return s;
+}
+function isFiltered() { return F.cc !== 'ALL' || F.g !== 'ALL' || F.lv !== 'ALL'; }
+function growthRows() { var s = selectCohorts(); var j = s.slice(1); return { legacy: s[0], joined: j }; }
+
+var growthCard, growthTilesRoot = document.getElementById('growth-tiles');
+function drawGrowth(W) {
+  var d = growthRows().joined, H = 310, m = { t: 26, r: 12, b: 66, l: 54 };
+  var iw = W - m.l - m.r, ih = H - m.t - m.b, sc = niceScale(Math.max(4, Math.max.apply(null, d)), 4);
+  var y = function (v) { return m.t + ih - v / sc.top * ih; };
+  var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', 'aria-label': 'New members joined per quarter' });
+  sc.ticks.forEach(function (t) { svg.append(sv('line', { x1: m.l, x2: W - m.r, y1: y(t), y2: y(t), 'class': t === 0 ? 'axis' : 'grid' })); svg.append(txt(m.l - 8, y(t) + 4, f0(t), 'tick', 'end')); });
+  svg.append(sv('text', { transform: 'rotate(-90)', x: -(m.t + ih / 2), y: 14, 'text-anchor': 'middle', 'class': 'axis-title', text: 'New members per quarter' }));
+  svg.append(txt(m.l + iw / 2, H - 4, 'Quarter joined', 'axis-title', 'middle'));
+  var band = iw / 6, bw = Math.min(24, band * 0.5), narrow = band < 60;
+  d.forEach(function (v, i) {
+    var cx = m.l + band * (i + 0.5), partial = i === 5, g = sv('g');
+    var hit = sv('rect', { x: m.l + band * i, y: m.t - 14, width: band, height: ih + 14 + 40, 'class': 'hit', tabindex: 0, rx: 10, 'aria-label': Q[i] + ': ' + f0(v) + ' new members' });
+    g.append(hit);
+    if (v > 0) g.append(sv('path', { d: vbarPath(cx - bw / 2, y(0), bw, v / sc.top * ih, 4, true), 'class': 'm-acc' + (partial ? ' partial' : '') }));
+    g.append(txt(cx, y(v) - 7, f0(v), 'lab-strong', 'middle'));
+    g.append(txt(cx, H - m.b + 18, narrow ? qshort(Q[i]) : Q[i], narrow ? 'tick' : 'lab', 'middle'));
+    var sub, chg = null;
+    if (partial) sub = narrow ? 'partial' : 'in progress'; else if (i === 0) sub = narrow ? '' : 'first quarter'; else { chg = d[i - 1] ? pc(v, d[i - 1]) : null; sub = chg === null ? 'n/a' : signedPct(chg); if (narrow) sub = sub.replace(' ', ''); }
+    if (sub) g.append(txt(cx, H - m.b + 34, sub, 'cap', 'middle'));
+    if (partial && !narrow) g.append(txt(cx, H - m.b + 48, LOADED_DAYS[5] + ' of ' + QUARTER_DAYS[5] + ' days', 'cap', 'middle'));
+    bindHit(hit, function () {
+      var rows = [{ key: C_ACC, name: 'New members', value: f0(v) }];
+      if (partial) rows.push({ name: 'Quarter in progress', value: LOADED_DAYS[5] + ' of ' + QUARTER_DAYS[5] + ' days' });
+      else if (i > 0) rows.push({ name: 'Change on prior quarter', value: chg === null ? 'n/a' : minus((chg >= 0 ? '+' : '') + chg.toFixed(1) + '%') });
+      return { title: Q[i], rows: rows };
+    });
+    svg.append(g);
+  });
+  return svg;
+}
+function growthTable() {
+  var d = growthRows().joined;
+  return { cols: ['Quarter', 'New members', 'Change on prior quarter'], rows: d.map(function (v, i) { var chg = (i > 0 && i < 5 && d[i - 1]) ? minus((pc(v, d[i - 1]) >= 0 ? '+' : '') + pc(v, d[i - 1]).toFixed(1) + '%') : (i === 5 ? 'in progress' : '-'); return [Q[i], f0(v), chg]; }) };
+}
+function growthTitle() {
+  var d = growthRows().joined, a = d[0], b = d[4];
+  var who = isFiltered() ? 'New members in this selection' : 'New members per quarter';
+  if (!a && !b) return 'No new members in this selection since Q2 2025';
+  return who + (b > a ? ' rose' : b < a ? ' fell' : ' held at') + ' from ' + f0(a) + ' in Q2 2025 to ' + f0(b) + ' in Q2 2026';
+}
+function renderGrowthSide() {
+  var s = selectCohorts(), tot = sum(s), joined = sum(s.slice(1)), allJoined = TOTAL_MEMBERS - LEGACY;
+  var desc = [F.cc === 'ALL' ? 'All countries' : CODE_NAME[F.cc], F.g === 'ALL' ? 'all department groups' : GROUP_NAME[F.g], F.lv === 'ALL' ? 'all levels' : 'level key ' + F.lv].join(', ');
+  growthTilesRoot.replaceChildren(
+    statTile('Members in selection', f0(tot), (tot / TOTAL_MEMBERS * 100).toFixed(1) + '% of ' + f0(TOTAL_MEMBERS) + ' members. ' + desc + '.'),
+    statTile('Joined since 1 Apr 2025', f0(joined), (allJoined ? (joined / allJoined * 100).toFixed(1) : '0.0') + '% of all ' + f0(allJoined) + ' new members.'),
+    statTile('Present at the start', f0(s[0]), 'Legacy members, flagged in the Member table. Not shown in the bars.')
+  );
+  document.getElementById('t-growth').textContent = (function () {
+    var d = s.slice(1), best = d.slice(0, 5).indexOf(Math.max.apply(null, d.slice(0, 5)));
+    if (!sum(d)) return 'This selection has no members who joined after 1 Apr 2025.';
+    return 'The busiest closed quarter for this selection was ' + Q[best] + ' with ' + f0(d[best]) + ' new members. Q3 2026 is partial and covers 79 of 92 days.';
+  })();
+}
+function buildFilters() {
+  var root = document.getElementById('filters');
+  var g1 = el('div', { 'class': 'fgroup' }); g1.append(el('label', { 'class': 'flab', 'for': 'f-country', text: 'Country' }));
+  var sel = el('select', { id: 'f-country', 'class': 'pill' });
+  sel.append(el('option', { value: 'ALL', text: 'All countries' }));
+  COUNTRIES.slice().sort(function (a, b) { return a[0] < b[0] ? -1 : 1; }).forEach(function (c) { sel.append(el('option', { value: c[1], text: c[0] })); });
+  sel.addEventListener('change', function () { F.cc = sel.value; update(); });
+  g1.append(sel);
+  var g2 = el('div', { 'class': 'fgroup' }); g2.append(el('span', { 'class': 'flab', text: 'Department group' }));
+  var r2 = el('div', { 'class': 'frow', role: 'group', 'aria-label': 'Department group' });
+  var gb = GROUPS.map(function (g) { var b = el('button', { type: 'button', 'class': 'pill', text: g[1], 'aria-pressed': g[0] === 'ALL' ? 'true' : 'false' }); b.addEventListener('click', function () { F.g = g[0]; update(); }); r2.append(b); return [g[0], b]; });
+  g2.append(r2);
+  var g3 = el('div', { 'class': 'fgroup' }); g3.append(el('span', { 'class': 'flab', text: 'Level (key)' }));
+  var r3 = el('div', { 'class': 'frow', role: 'group', 'aria-label': 'Level key' });
+  var lb = ['ALL', 1, 2, 3, 4, 5, 6, 7].map(function (l) { var b = el('button', { type: 'button', 'class': 'pill', text: l === 'ALL' ? 'All' : String(l), 'aria-pressed': l === 'ALL' ? 'true' : 'false' }); b.addEventListener('click', function () { F.lv = l; update(); }); r3.append(b); return [l, b]; });
+  g3.append(r3);
+  var reset = el('button', { type: 'button', 'class': 'pill reset', text: 'Reset filters', hidden: '' });
+  reset.addEventListener('click', function () { F.cc = 'ALL'; F.g = 'ALL'; F.lv = 'ALL'; update(); });
+  root.append(g1, g2, g3, reset);
+  buildFilters.sync = function () {
+    sel.value = F.cc;
+    gb.forEach(function (x) { x[1].setAttribute('aria-pressed', F.g === x[0] ? 'true' : 'false'); });
+    lb.forEach(function (x) { x[1].setAttribute('aria-pressed', F.lv === x[0] ? 'true' : 'false'); });
+    reset.hidden = !isFiltered();
+  };
+}
+function update() { buildFilters.sync(); renderGrowthSide(); growthCard.refresh(); }
+
+/* ============ 3. Reach by country and seats per member ============ */
+function drawCountries(W) {
+  var narrow = W < 520, rh = 26, bh = 8, gb = 2, m = { t: 6, r: 62, b: 50, l: narrow ? 118 : 132 };
+  var H = m.t + CR.length * rh + m.b, iw = W - m.l - m.r;
+  var sc = niceScale(Math.max.apply(null, CR.map(function (r) { return Math.max(r.ms, r.es); })), 4);
+  var x = function (v) { return m.l + v / sc.top * iw; };
+  var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', 'aria-label': 'Share of members and share of hosted events by country, sorted by gap' });
+  sc.ticks.forEach(function (t) { svg.append(sv('line', { x1: x(t), x2: x(t), y1: m.t, y2: H - m.b, 'class': t === 0 ? 'axis' : 'grid' })); svg.append(txt(x(t), H - m.b + 16, t + '%', 'tick', 'middle')); });
+  svg.append(txt(m.l + iw / 2, H - 6, 'Share of total (%)', 'axis-title', 'middle'));
+  var bnd = CR.findIndex(function (r) { return r.gap < 0; });
+  CR.forEach(function (r, i) {
+    var y0 = m.t + i * rh, by = y0 + (rh - (2 * bh + gb)) / 2, g = sv('g');
+    var hit = sv('rect', { x: 0, y: y0, width: W, height: rh, rx: 8, 'class': 'hit', tabindex: 0, 'aria-label': r.name + ': ' + f0(r.m) + ' members, ' + r.e + ' events held' });
+    g.append(hit);
+    g.append(txt(m.l - 10, y0 + rh / 2 + 4, r.name, 'lab', 'end'));
+    g.append(sv('path', { d: hbarPath(x(0), by, x(r.ms) - x(0), bh, 4), 'class': 'm-acc' }));
+    if (r.es > 0) g.append(sv('path', { d: hbarPath(x(0), by + bh + gb, x(r.es) - x(0), bh, 4), 'class': 'm-neu' }));
+    if (i < 3 || i >= CR.length - 2) g.append(txt(x(Math.max(r.ms, r.es)) + 8, y0 + rh / 2 + 4, minus((r.gap >= 0 ? '+' : '') + r.gap.toFixed(1)) + ' pp', 'lab-strong', 'start'));
+    bindHit(hit, function () {
+      return { title: r.name, rows: [
+        { key: C_ACC, name: 'Members (' + r.ms.toFixed(1) + '% of all)', value: f0(r.m) },
+        { key: C_NEU, name: 'Events held (' + r.es.toFixed(1) + '% of all)', value: String(r.e) },
+        { name: 'Member share minus event share', value: minus((r.gap >= 0 ? '+' : '') + r.gap.toFixed(1)) + ' pp' }
+      ] };
+    });
+    svg.append(g);
+  });
+  if (bnd > 0) {
+    var yb = m.t + bnd * rh;
+    svg.append(sv('line', { x1: m.l, x2: W - m.r, y1: yb, y2: yb, 'class': 'divider' }));
+    svg.append(txt(W - m.r, yb - 6, narrow ? '▲ members ahead' : '▲ more members than events', 'cap', 'end'));
+    svg.append(txt(W - m.r, yb + 15, narrow ? '▼ events ahead' : '▼ more events than members', 'cap', 'end'));
+  }
+  var wrap = el('div'); wrap.append(legend([{ label: 'Share of members', color: C_ACC }, { label: 'Share of events held', color: C_NEU }]), svg);
+  return wrap;
+}
+function countryTable() {
+  return { cols: ['Country', 'Members', 'Member share', 'Events held', 'Event share', 'Gap (pp)'], rows: CR.map(function (r) { return [r.name, f0(r.m), r.ms.toFixed(1) + '%', r.e, r.es.toFixed(1) + '%', minus((r.gap >= 0 ? '+' : '') + r.gap.toFixed(2))]; }) };
+}
+function countryTitle() { var t = CR.slice(0, 3).map(function (r) { return nm(r.name); }); return listJoin(t) + ' have the widest gap between their share of members and their share of events'; }
+
+function drawSeats(W) {
+  var H = 300, m = { t: 16, r: 54, b: 56, l: 54 }, n = 5, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  var sc = niceScale(Math.max.apply(null, VIRT100.slice(0, 5).concat(ONSITE100.slice(0, 5))), 4);
+  var x = function (i) { return m.l + iw * (i + 0.5) / n; }, y = function (v) { return m.t + ih - v / sc.top * ih; };
+  var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', 'aria-label': 'Event seats per 100 members by quarter, on-site and virtual' });
+  sc.ticks.forEach(function (t) { svg.append(sv('line', { x1: m.l, x2: W - m.r, y1: y(t), y2: y(t), 'class': t === 0 ? 'axis' : 'grid' })); svg.append(txt(m.l - 8, y(t) + 4, f0(t), 'tick', 'end')); });
+  svg.append(sv('text', { transform: 'rotate(-90)', x: -(m.t + ih / 2), y: 14, 'text-anchor': 'middle', 'class': 'axis-title', text: 'Seats per 100 members' }));
+  svg.append(txt(m.l + iw / 2, H - 4, 'Closed quarters, members counted at quarter end', 'axis-title', 'middle'));
+  for (var i = 0; i < n; i++) svg.append(txt(x(i), H - m.b + 18, Q[i], 'lab', 'middle'));
+  var cross = sv('line', { x1: 0, x2: 0, y1: m.t, y2: m.t + ih, 'class': 'cross', visibility: 'hidden' }); svg.append(cross);
+  function line(vals, cls, color) {
+    var d = vals.slice(0, n).map(function (v, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1); }).join(' ');
+    svg.append(sv('path', { d: d, fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+    vals.slice(0, n).forEach(function (v, i) { svg.append(sv('circle', { cx: x(i), cy: y(v), r: 4, fill: color, 'class': 'ring' })); });
+    svg.append(txt(x(n - 1) + 12, y(vals[n - 1]) + 4, vals[n - 1].toFixed(1), 'lab-strong', 'start'));
+  }
+  line(VIRT100, 'neu', C_NEU); line(ONSITE100, 'acc', C_ACC);
+  for (var j = 0; j < n; j++) (function (j) {
+    var hit = sv('rect', { x: m.l + iw * j / n, y: m.t, width: iw / n, height: ih + 24, 'class': 'hit', tabindex: 0, 'aria-label': Q[j] + ': on-site ' + ONSITE100[j].toFixed(1) + ', virtual ' + VIRT100[j].toFixed(1) + ' seats per 100 members' });
+    var g = sv('g'); g.append(hit); svg.append(g);
+    bindHit(hit, function () {
+      return { title: Q[j], rows: [
+        { key: C_ACC, name: 'On-site seats per 100 members', value: ONSITE100[j].toFixed(1) },
+        { key: C_NEU, name: 'Virtual seats per 100 members', value: VIRT100[j].toFixed(1) },
+        { name: 'Members at quarter end', value: f0(M[j]) }
+      ] };
+    }, function () { cross.setAttribute('x1', x(j)); cross.setAttribute('x2', x(j)); cross.setAttribute('visibility', 'visible'); }, function () { cross.setAttribute('visibility', 'hidden'); });
+  })(j);
+  var wrap = el('div'); wrap.append(legend([{ label: 'On-site (in-person or hybrid)', color: C_ACC, line: true }, { label: 'Virtual', color: C_NEU, line: true }]), svg);
+  return wrap;
+}
+function seatsTable() {
+  return { cols: ['Quarter', 'Members at quarter end', 'On-site seats', 'Virtual seats', 'On-site per 100', 'Virtual per 100'], rows: [0, 1, 2, 3, 4].map(function (i) { return [Q[i], f0(M[i]), f0(ONSITE[i]), f0(QD.seatsVirtual[i]), ONSITE100[i].toFixed(1), VIRT100[i].toFixed(1)]; }) };
+}
+function seatsTitle() { return 'On-site seats per 100 members fell ' + Math.abs(pc(ONSITE100[4], ONSITE100[0])).toFixed(0) + '% and virtual seats ' + Math.abs(pc(VIRT100[4], VIRT100[0])).toFixed(0) + '% between Q2 2025 and Q2 2026'; }
+
+function renderReachSide() {
+  var zero = CR.filter(function (r) { return r.e === 0; }), zm = sum(zero.map(function (r) { return r.m; }));
+  var root = document.getElementById('reach-tiles');
+  root.replaceChildren(
+    statTile('Members in countries with no event held', (zm / TOTAL_MEMBERS * 100).toFixed(1) + '%', f0(zm) + ' members across ' + listJoin(zero.map(function (r) { return r.name; })) + '.')
+  );
+  var top3 = CR.slice(0, 3), bot2 = CR.slice(-2);
+  var tm = sum(top3.map(function (r) { return r.ms; })), te = sum(top3.map(function (r) { return r.es; }));
+  var bm = sum(bot2.map(function (r) { return r.ms; })), be = sum(bot2.map(function (r) { return r.es; }));
+  document.getElementById('t-reach').textContent = listJoin(top3.map(function (r) { return nm(r.name); })) + ' hold ' + tm.toFixed(0) + '% of members but hosted ' + te.toFixed(0) + '% of events, while ' + listJoin(bot2.map(function (r) { return r.name; }).reverse()) + ' hold ' + bm.toFixed(0) + '% of members and hosted ' + be.toFixed(0) + '%.';
+  document.getElementById('n-country').textContent = 'Events held counts in-person and hybrid events at top level (' + TOTAL_E + ' in total); virtual events have no host country. Italy: ' + UPCOMING.Italy + '. pp means percentage points.';
+}
+
+/* ============ 4. Event portfolio ============ */
+var TY = TYPES.map(function (t) { return { name: t[0], n: t[1], seats: t[2], avg: t[2] / t[1] }; }).sort(function (a, b) { return b.avg - a.avg; });
+function drawTypes(W) {
+  var narrow = W < 520, rh = 46, bh = 16, m = { t: 30, r: 12, b: 52, l: narrow ? 96 : 128 }, gap = narrow ? 18 : 28;
+  var H = m.t + TY.length * rh + m.b, avail = W - m.l - m.r - gap;
+  var wa = avail * 0.6, wb = avail - wa;
+  var scA = niceScale(Math.max.apply(null, TY.map(function (t) { return t.avg; })), 3), scB = niceScale(Math.max.apply(null, TY.map(function (t) { return t.n; })), 3);
+  var xa0 = m.l, xb0 = m.l + wa + gap;
+  var xa = function (v) { return xa0 + v / scA.top * (wa - 36); }, xb = function (v) { return xb0 + v / scB.top * (wb - 30); };
+  var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', 'aria-label': 'Average seats per event and number of events by event type' });
+  svg.append(txt(xa0, 14, 'Average seats per event', 'lab-strong', 'start'));
+  svg.append(txt(xb0, 14, 'Events held', 'lab-strong', 'start'));
+  scA.ticks.forEach(function (t) { svg.append(sv('line', { x1: xa(t), x2: xa(t), y1: m.t, y2: H - m.b, 'class': t === 0 ? 'axis' : 'grid' })); svg.append(txt(xa(t), H - m.b + 16, f0(t), 'tick', 'middle')); });
+  scB.ticks.forEach(function (t) { svg.append(sv('line', { x1: xb(t), x2: xb(t), y1: m.t, y2: H - m.b, 'class': t === 0 ? 'axis' : 'grid' })); svg.append(txt(xb(t), H - m.b + 16, f0(t), 'tick', 'middle')); });
+  svg.append(txt(xa0 + (wa - 36) / 2, H - 6, 'Seats offered per event', 'axis-title', 'middle'));
+  svg.append(txt(xb0 + (wb - 30) / 2, H - 6, 'Number of events', 'axis-title', 'middle'));
+  TY.forEach(function (t, i) {
+    var y0 = m.t + i * rh, by = y0 + (rh - bh) / 2, g = sv('g');
+    var hit = sv('rect', { x: 0, y: y0, width: W, height: rh, rx: 8, 'class': 'hit', tabindex: 0, 'aria-label': t.name + ': ' + t.avg.toFixed(0) + ' average seats, ' + t.n + ' events' });
+    g.append(hit);
+    g.append(txt(m.l - 12, y0 + rh / 2 + 4, t.name, 'lab', 'end'));
+    g.append(sv('path', { d: hbarPath(xa(0), by, xa(t.avg) - xa(0), bh, 4), 'class': 'm-acc' }));
+    g.append(txt(xa(t.avg) + 8, y0 + rh / 2 + 4, f0(t.avg), 'lab-strong', 'start'));
+    g.append(sv('path', { d: hbarPath(xb(0), by, xb(t.n) - xb(0), bh, 4), 'class': 'm-neu' }));
+    g.append(txt(xb(t.n) + 8, y0 + rh / 2 + 4, String(t.n), 'lab-strong', 'start'));
+    bindHit(hit, function () { return { title: t.name, rows: [{ key: C_ACC, name: 'Average seats per event', value: t.avg.toFixed(1) }, { key: C_NEU, name: 'Events held', value: String(t.n) }, { name: 'Total seats offered', value: f0(t.seats) }] }; });
+    svg.append(g);
+  });
+  return svg;
+}
+function typesTable() { return { cols: ['Event type', 'Events held', 'Seats offered', 'Average seats per event'], rows: TY.map(function (t) { return [t.name, t.n, f0(t.seats), t.avg.toFixed(1)]; }) }; }
+function typesTitle() {
+  var w = TY.filter(function (t) { return t.name === 'Webinar'; })[0], mu = TY.filter(function (t) { return t.name === 'Meetup'; })[0];
+  return 'A webinar offers ' + (w.avg / mu.avg).toFixed(1) + ' times the seats of a meetup, yet meetups run ' + (mu.n / w.n).toFixed(1) + ' times as often';
+}
+var ORGS_T = sum(ORGS.map(function (o) { return o[1]; }));
+function drawOrgs(W) {
+  var rh = 46, bh = 16, m = { t: 6, r: 70, b: 40, l: 110 }, H = m.t + ORGS.length * rh + m.b, iw = W - m.l - m.r;
+  var sc = niceScale(Math.max.apply(null, ORGS.map(function (o) { return o[1]; })), 3), x = function (v) { return m.l + v / sc.top * iw; };
+  var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', 'aria-label': 'Events held by organiser' });
+  sc.ticks.forEach(function (t) { svg.append(sv('line', { x1: x(t), x2: x(t), y1: m.t, y2: H - m.b, 'class': t === 0 ? 'axis' : 'grid' })); svg.append(txt(x(t), H - m.b + 16, f0(t), 'tick', 'middle')); });
+  svg.append(txt(m.l + iw / 2, H - 6, 'Events held', 'axis-title', 'middle'));
+  ORGS.forEach(function (o, i) {
+    var y0 = m.t + i * rh, by = y0 + (rh - bh) / 2, g = sv('g'), sh = o[1] / ORGS_T * 100;
+    var hit = sv('rect', { x: 0, y: y0, width: W, height: rh, rx: 8, 'class': 'hit', tabindex: 0, 'aria-label': o[0] + ': ' + o[1] + ' events, ' + sh.toFixed(0) + '%' });
+    g.append(hit, txt(m.l - 12, y0 + rh / 2 + 4, o[0], 'lab', 'end'), sv('path', { d: hbarPath(x(0), by, x(o[1]) - x(0), bh, 4), 'class': 'm-acc' }), txt(x(o[1]) + 8, y0 + rh / 2 + 4, o[1] + ' (' + sh.toFixed(0) + '%)', 'lab-strong', 'start'));
+    bindHit(hit, function () { return { title: o[0], rows: [{ key: C_ACC, name: 'Events held', value: String(o[1]) }, { name: 'Share of events', value: sh.toFixed(1) + '%' }] }; });
+    svg.append(g);
+  });
+  return svg;
+}
+function orgsTable() { return { cols: ['Organiser', 'Events held', 'Share of events'], rows: ORGS.map(function (o) { return [o[0], o[1], (o[1] / ORGS_T * 100).toFixed(1) + '%']; }) }; }
+function orgsTitle() { var t = ORGS[0], s = ORGS[ORGS.length - 1]; return t[0] + ' ran ' + (t[1] / ORGS_T * 100).toFixed(0) + '% of events, and ' + s[0] + ' events are the smallest share at ' + (s[1] / ORGS_T * 100).toFixed(0) + '%'; }
+function renderPortSide() {
+  var totS = sum(TY.map(function (t) { return t.seats; })), totE = sum(TY.map(function (t) { return t.n; }));
+  var w = TY.filter(function (t) { return t.name === 'Webinar'; })[0], mu = TY.filter(function (t) { return t.name === 'Meetup'; })[0];
+  document.getElementById('t-port').textContent = 'Webinars supply ' + (w.seats / totS * 100).toFixed(0) + '% of all seats from ' + (w.n / totE * 100).toFixed(0) + '% of events. Meetups are the most frequent format at ' + mu.n + ' events and about ' + f0(mu.avg) + ' seats each.';
+}
+
+/* ============ 5. Profile changes ============ */
+function drawChanges(W) {
+  var H = 310, m = { t: 26, r: 12, b: 66, l: 54 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  var sc = niceScale(Math.max.apply(null, QD.changes), 4), y = function (v) { return m.t + ih - v / sc.top * ih; };
+  var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', 'aria-label': 'Profile changes per quarter, split by whether the level changed' });
+  sc.ticks.forEach(function (t) { svg.append(sv('line', { x1: m.l, x2: W - m.r, y1: y(t), y2: y(t), 'class': t === 0 ? 'axis' : 'grid' })); svg.append(txt(m.l - 8, y(t) + 4, f0(t), 'tick', 'end')); });
+  svg.append(sv('text', { transform: 'rotate(-90)', x: -(m.t + ih / 2), y: 14, 'text-anchor': 'middle', 'class': 'axis-title', text: 'Members with a profile change' }));
+  svg.append(txt(m.l + iw / 2, H - 4, 'Quarter of the change', 'axis-title', 'middle'));
+  var band = iw / 6, bw = Math.min(24, band * 0.5), narrow = band < 60;
+  Q.forEach(function (q, i) {
+    var cx = m.l + band * (i + 0.5), tot = QD.changes[i], lv = QD.changesLevel[i], no = tot - lv, partial = i === 5, g = sv('g');
+    var hit = sv('rect', { x: m.l + band * i, y: m.t - 14, width: band, height: ih + 14 + 40, 'class': 'hit', tabindex: 0, rx: 10, 'aria-label': q + ': ' + tot + ' profile changes, ' + lv + ' involve a level change' });
+    g.append(hit);
+    var hLv = lv / sc.top * ih, hNo = no / sc.top * ih, cls = partial ? ' partial' : '';
+    g.append(sv('path', { d: vbarPath(cx - bw / 2, y(0), bw, hLv, 4, no === 0), 'class': 'm-acc' + cls }));
+    if (no > 0) g.append(sv('path', { d: vbarPath(cx - bw / 2, y(lv) - 2, bw, Math.max(0, hNo - 2), 4, true), 'class': 'm-neu' + cls }));
+    g.append(txt(cx, y(tot) - 7, f0(tot), 'lab-strong', 'middle'));
+    g.append(txt(cx, H - m.b + 18, narrow ? qshort(q) : q, narrow ? 'tick' : 'lab', 'middle'));
+    if (partial) { g.append(txt(cx, H - m.b + 34, narrow ? 'partial' : 'in progress', 'cap', 'middle')); if (!narrow) g.append(txt(cx, H - m.b + 48, LOADED_DAYS[5] + ' of ' + QUARTER_DAYS[5] + ' days', 'cap', 'middle')); }
+    bindHit(hit, function () { return { title: q, rows: [{ key: C_ACC, name: 'Involve a level change', value: f0(lv) }, { key: C_NEU, name: 'No level change', value: f0(no) }, { name: 'Total profile changes', value: f0(tot) }, { name: 'Of which legacy members', value: f0(QD.changesLegacy[i]) }] }; });
+    svg.append(g);
+  });
+  var wrap = el('div'); wrap.append(legend([{ label: 'Involves a level change', color: C_ACC }, { label: 'No level change', color: C_NEU }]), svg);
+  return wrap;
+}
+function changesTable() { return { cols: ['Quarter', 'Involve a level change', 'No level change', 'Total', 'Of which legacy members'], rows: Q.map(function (q, i) { return [q + (i === 5 ? ' (in progress)' : ''), f0(QD.changesLevel[i]), f0(QD.changes[i] - QD.changesLevel[i]), f0(QD.changes[i]), f0(QD.changesLegacy[i])]; }) }; }
+function changesTitle() { return (CH.level / CH.total * 100).toFixed(0) + '% of profile changes involve a level change, and none involve a change of country'; }
+function renderChangesSide() {
+  document.getElementById('changes-tiles').replaceChildren(
+    statTile('Members with a profile change', f0(CH.total), (CH.total / TOTAL_MEMBERS * 100).toFixed(1) + '% of ' + f0(TOTAL_MEMBERS) + ' members.'),
+    statTile('Level key moved up one step', f0(CH.levelStepUp), 'Every level change was +1 on the level key. Level names are not in the data.'),
+    statTile('Country changes', String(CH.countryChanges), 'No member moved country between profile versions.'),
+    statTile('No tracked field changed', String(CH.noTracked), 'Second versions where country, department, level and segment match the first.')
+  );
+  var closed = QD.changes.slice(0, 5), peak = closed.indexOf(Math.max.apply(null, closed)), after = closed.slice(peak + 1);
+  document.getElementById('t-changes').textContent = 'Changes peaked in ' + Q[peak] + ' at ' + closed[peak] + ' (' + QD.changesLegacy[peak] + ' from legacy members) and have run at ' + Math.min.apply(null, after) + ' to ' + Math.max.apply(null, after) + ' a quarter since.';
+}
+
+/* ============ Boot ============ */
+buildFilters();
+growthCard = chartCard('c-growth', { title: growthTitle, draw: drawGrowth, table: growthTable });
+renderGrowthSide(); buildFilters.sync();
+chartCard('c-country', { title: countryTitle, draw: drawCountries, table: countryTable });
+chartCard('c-seats', { title: seatsTitle, draw: drawSeats, table: seatsTable });
+renderReachSide();
+chartCard('c-types', { title: typesTitle, draw: drawTypes, table: typesTable });
+chartCard('c-org', { title: orgsTitle, draw: drawOrgs, table: orgsTable });
+renderPortSide();
+chartCard('c-changes', { title: changesTitle, draw: drawChanges, table: changesTable });
+renderChangesSide();
+
+var links = Array.prototype.slice.call(document.querySelectorAll('.nav-link')), byId = {};
+links.forEach(function (l) { byId[l.getAttribute('href').slice(1)] = l; });
+var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { links.forEach(function (l) { l.removeAttribute('aria-current'); }); if (byId[e.target.id]) byId[e.target.id].setAttribute('aria-current', 'true'); } }); }, { rootMargin: '-25% 0px -65% 0px' });
+document.querySelectorAll('main section[id]').forEach(function (s) { io.observe(s); });
+if (byId.summary) byId.summary.setAttribute('aria-current', 'true');
+window.addEventListener('scroll', hideTip, { passive: true });
+})();
+</script>
+</body>
+</html>

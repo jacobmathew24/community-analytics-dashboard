@@ -1,0 +1,13 @@
+department_key,department_name,department_group
+1,Software Development,Technology
+2,IT Operations & Basis,Technology
+3,Data & Analytics,Technology
+4,Integration & Middleware,Technology
+5,Security & Compliance,Technology
+6,Consulting & Implementation,Services
+7,Finance & Controlling,Business
+8,Supply Chain & Procurement,Business
+9,Human Resources,Business
+10,Sales & Pre-sales,Business
+11,Product Management,Business
+12,Academia & Research,Academia

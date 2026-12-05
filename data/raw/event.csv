@@ -1,0 +1,142 @@
+event_key,event_id,event_name,event_type,event_format,host_country_key,host_city,event_start_date_key,event_end_date_key,duration_minutes,capacity,topic_key,parent_event_key,organizer_type,organizer_program_key,is_flagship_session,is_upcoming_at_extract
+1,EV-0001,Webinar: Clean Core & Extensibility,Webinar,Virtual,,Online,20250408,20250408,60,790,3,,Community team,,0,0
+2,EV-0002,Webinar: ABAP Development,Webinar,Virtual,,Online,20250410,20250410,60,566,1,,Champions-led,1,0,0
+3,EV-0003,Ask the Experts: Fiori & UI5,Ask the Experts,Virtual,,Online,20250414,20250414,45,251,2,,Community team,,0,0
+4,EV-0004,Dubai Community Meetup: Clean Core & Extensibility,Meetup,In-person,21,Dubai,20250501,20250501,120,105,3,,Champions-led,1,0,0
+5,EV-0005,Webinar: DevOps & Lifecycle Management,Webinar,Virtual,,Online,20250502,20250502,60,638,5,,Champions-led,1,0,0
+6,EV-0006,Bucharest Community Meetup: Procurement & Sourcing,Meetup,In-person,19,Bucharest,20250508,20250508,120,74,25,,Champions-led,1,0,0
+7,EV-0007,Webinar: Business Technology Platform,Webinar,Virtual,,Online,20250508,20250508,60,572,17,,Community team,,0,0
+8,EV-0008,Flagship Business Conference 2025,Flagship Event,In-person,10,Madrid,20250527,20250529,480,0,,,Community team,,0,0
+9,EV-0009,Community Session: Procurement & Sourcing (Business Conference 2025),Flagship Session,Hybrid,10,Madrid,20250527,20250527,45,383,25,8,Community team,,1,0
+10,EV-0010,Community Session: Integration Suite & APIs (Business Conference 2025),Flagship Session,Hybrid,10,Madrid,20250528,20250528,45,312,6,8,Mentors-led,2,1,0
+11,EV-0011,Community Session: ABAP Development (Business Conference 2025),Flagship Session,Hybrid,10,Madrid,20250528,20250528,45,346,1,8,Champions-led,1,1,0
+12,EV-0012,Community Session: ABAP Development (Business Conference 2025),Flagship Session,Hybrid,10,Madrid,20250528,20250528,45,285,1,8,Community team,,1,0
+13,EV-0013,Community Session: Integration Suite & APIs (Business Conference 2025),Flagship Session,Hybrid,10,Madrid,20250529,20250529,45,189,6,8,Champions-led,1,1,0
+14,EV-0014,Abu Dhabi Community Meetup: Analytics & Dashboards,Meetup,In-person,21,Abu Dhabi,20250529,20250529,120,201,10,,Community team,,0,0
+15,EV-0015,Webinar: Supply Chain & Logistics,Webinar,Virtual,,Online,20250530,20250530,60,498,24,,Champions-led,1,0,0
+16,EV-0016,Webinar: AI & Machine Learning,Webinar,Virtual,,Online,20250602,20250602,60,436,13,,Community team,,0,0
+17,EV-0017,Porto Community Meetup: Performance & Monitoring,Meetup,In-person,11,Porto,20250610,20250610,120,64,31,,Community team,,0,0
+18,EV-0018,Webinar: Procurement & Sourcing,Webinar,Virtual,,Online,20250611,20250611,60,993,25,,Community team,,0,0
+19,EV-0019,Cluj-Napoca Community Meetup: Basis & System Administration,Meetup,In-person,19,Cluj-Napoca,20250619,20250619,120,120,30,,Mentors-led,2,0,0
+20,EV-0020,London Community Meetup: Generative AI & Agents,Meetup,In-person,4,London,20250621,20250621,120,51,14,,Champions-led,1,0,0
+21,EV-0021,Jeddah Community Meetup: Generative AI & Agents,Meetup,In-person,22,Jeddah,20250623,20250623,120,58,14,,Champions-led,1,0,0
+22,EV-0022,Riyadh Community Meetup: Planning & Forecasting,Meetup,In-person,22,Riyadh,20250623,20250623,120,74,11,,Community team,,0,0
+23,EV-0023,Webinar: HR & Talent,Webinar,Virtual,,Online,20250627,20250627,60,444,26,,Community team,,0,0
+24,EV-0024,Tel Aviv Community Meetup: Data Management & Pipelines,Meetup,In-person,23,Tel Aviv,20250701,20250701,120,151,15,,Community team,,0,0
+25,EV-0025,Manchester Hands-on Workshop: Event-Driven Architecture,Workshop,Hybrid,4,Manchester,20250702,20250702,240,75,7,,Community team,,0,0
+26,EV-0026,Amsterdam Community Meetup: Connectivity & Middleware,Meetup,In-person,7,Amsterdam,20250704,20250704,120,116,8,,Community team,,0,0
+27,EV-0027,Madrid Community Meetup: AI & Machine Learning,Meetup,In-person,10,Madrid,20250707,20250707,120,77,13,,Community team,,0,0
+28,EV-0028,Gothenburg Community Meetup: AI & Machine Learning,Meetup,In-person,13,Gothenburg,20250715,20250715,120,79,13,,Champions-led,1,0,0
+29,EV-0029,Valencia Community Meetup: AI & Machine Learning,Meetup,In-person,10,Valencia,20250716,20250716,120,178,13,,Community team,,0,0
+30,EV-0030,Webinar: Business Technology Platform,Webinar,Virtual,,Online,20250716,20250716,60,462,17,,Community team,,0,0
+31,EV-0031,Warsaw Community Meetup: Connectivity & Middleware,Meetup,In-person,17,Warsaw,20250717,20250717,120,49,8,,Mentors-led,2,0,0
+32,EV-0032,Riyadh Community Meetup: ABAP Development,Meetup,In-person,22,Riyadh,20250718,20250718,120,90,1,,Mentors-led,2,0,0
+33,EV-0033,Webinar: Authorizations & Roles,Webinar,Virtual,,Online,20250724,20250724,60,414,20,,Champions-led,1,0,0
+34,EV-0034,Webinar: Clean Core & Extensibility,Webinar,Virtual,,Online,20250730,20250730,60,573,3,,Community team,,0,0
+35,EV-0035,Webinar: Clean Core & Extensibility,Webinar,Virtual,,Online,20250801,20250801,60,459,3,,Community team,,0,0
+36,EV-0036,Helsinki Community Meetup: Generative AI & Agents,Meetup,In-person,16,Helsinki,20250807,20250807,120,131,14,,Mentors-led,2,0,0
+37,EV-0037,Jeddah Community Meetup: Low-Code & Automation,Meetup,In-person,22,Jeddah,20250820,20250820,120,42,4,,Champions-led,1,0,0
+38,EV-0038,Copenhagen Community Meetup: Finance & Controlling,Meetup,In-person,14,Copenhagen,20250902,20250902,120,76,23,,Champions-led,1,0,0
+39,EV-0039,Rotterdam Community Meetup: Business Technology Platform,Meetup,In-person,7,Rotterdam,20250902,20250902,120,99,17,,Community team,,0,0
+40,EV-0040,Paris Community Meetup: Supply Chain & Logistics,Meetup,In-person,6,Paris,20250903,20250903,120,128,24,,Mentors-led,2,0,0
+41,EV-0041,Berlin Community Meetup: Sustainability & ESG Reporting,Meetup,In-person,1,Berlin,20250909,20250909,120,110,28,,Mentors-led,2,0,0
+42,EV-0042,Budapest Community Meetup: Event-Driven Architecture,Meetup,In-person,20,Budapest,20250917,20250917,120,123,7,,Champions-led,1,0,0
+43,EV-0043,Madrid Community Meetup: Connectivity & Middleware,Meetup,In-person,10,Madrid,20250917,20250917,120,102,8,,Mentors-led,2,0,0
+44,EV-0044,Basel Community Meetup: Clean Core & Extensibility,Meetup,In-person,2,Basel,20250924,20250924,120,42,3,,Champions-led,1,0,0
+45,EV-0045,Webinar: API Management,Webinar,Virtual,,Online,20250924,20250924,60,1170,9,,Mentors-led,2,0,0
+46,EV-0046,Brussels Community Meetup: DevOps & Lifecycle Management,Meetup,In-person,8,Brussels,20250929,20250929,120,58,5,,Champions-led,1,0,0
+47,EV-0047,Edinburgh Community Meetup: Finance & Controlling,Meetup,In-person,4,Edinburgh,20250929,20250929,120,83,23,,Champions-led,1,0,0
+48,EV-0048,Webinar: ABAP Development,Webinar,Virtual,,Online,20250930,20250930,60,662,1,,Community team,,0,0
+49,EV-0049,Ask the Experts: Security & Identity,Ask the Experts,Virtual,,Online,20251002,20251002,45,598,21,,Mentors-led,2,0,0
+50,EV-0050,Webinar: Sustainability & ESG Reporting,Webinar,Virtual,,Online,20251009,20251009,60,934,28,,Community team,,0,0
+51,EV-0051,Webinar: Fiori & UI5,Webinar,Virtual,,Online,20251010,20251010,60,557,2,,Champions-led,1,0,0
+52,EV-0052,Istanbul Community Meetup: ABAP Development,Meetup,In-person,24,Istanbul,20251013,20251013,120,162,1,,Champions-led,1,0,0
+53,EV-0053,Cape Town Community Meetup: Integration Suite & APIs,Meetup,In-person,25,Cape Town,20251013,20251013,120,91,6,,Community team,,0,0
+54,EV-0054,Krakow Community Meetup: Data Management & Pipelines,Meetup,In-person,17,Krakow,20251015,20251015,120,82,15,,Champions-led,1,0,0
+55,EV-0055,Webinar: Basis & System Administration,Webinar,Virtual,,Online,20251017,20251017,60,801,30,,Champions-led,1,0,0
+56,EV-0056,Madrid Community Meetup: Planning & Forecasting,Meetup,In-person,10,Madrid,20251021,20251021,120,93,11,,Community team,,0,0
+57,EV-0057,Ask the Experts: Upgrades & Patching,Ask the Experts,Virtual,,Online,20251021,20251021,45,438,32,,Champions-led,1,0,0
+58,EV-0058,Walldorf Community Meetup: AI & Machine Learning,Meetup,In-person,1,Walldorf,20251027,20251027,120,134,13,,Champions-led,1,0,0
+59,EV-0059,Webinar: Integration Suite & APIs,Webinar,Virtual,,Online,20251029,20251029,60,705,6,,Champions-led,1,0,0
+60,EV-0060,Flagship Developer Conference 2025,Flagship Event,In-person,1,Berlin,20251104,20251106,480,0,,,Community team,,0,0
+61,EV-0061,Community Session: Planning & Forecasting (Developer Conference 2025),Flagship Session,In-person,1,Berlin,20251104,20251104,45,253,11,60,Community team,,1,0
+62,EV-0062,Community Session: ABAP Development (Developer Conference 2025),Flagship Session,In-person,1,Berlin,20251105,20251105,45,377,1,60,Mentors-led,2,1,0
+63,EV-0063,Community Session: Supply Chain & Logistics (Developer Conference 2025),Flagship Session,In-person,1,Berlin,20251106,20251106,45,178,24,60,Champions-led,1,1,0
+64,EV-0064,Community Session: DevOps & Lifecycle Management (Developer Conference 2025),Flagship Session,In-person,1,Berlin,20251106,20251106,45,242,5,60,Champions-led,1,1,0
+65,EV-0065,Community Session: Generative AI & Agents (Developer Conference 2025),Flagship Session,Hybrid,1,Berlin,20251106,20251106,45,321,14,60,Champions-led,1,1,0
+66,EV-0066,Cairo Hands-on Workshop: API Management,Workshop,Hybrid,28,Cairo,20251106,20251106,240,85,9,,Community team,,0,0
+67,EV-0067,Webinar: Integration Suite & APIs,Webinar,Virtual,,Online,20251112,20251112,60,490,6,,Community team,,0,0
+68,EV-0068,Cairo Hands-on Workshop: Clean Core & Extensibility,Workshop,In-person,28,Cairo,20251117,20251117,240,48,3,,Community team,,0,0
+69,EV-0069,Krakow Hands-on Workshop: Basis & System Administration,Workshop,In-person,17,Krakow,20251120,20251120,240,52,30,,Community team,,0,0
+70,EV-0070,Ask the Experts: Procurement & Sourcing,Ask the Experts,Virtual,,Online,20251127,20251127,45,525,25,,Mentors-led,2,0,0
+71,EV-0071,Ask the Experts: ABAP Development,Ask the Experts,Virtual,,Online,20251201,20251201,45,284,1,,Mentors-led,2,0,0
+72,EV-0072,Riyadh Community Meetup: DevOps & Lifecycle Management,Meetup,In-person,22,Riyadh,20251203,20251203,120,86,5,,Mentors-led,2,0,0
+73,EV-0073,Madrid Hands-on Workshop: Sales & Customer Experience,Workshop,In-person,10,Madrid,20251205,20251205,240,52,27,,Mentors-led,2,0,0
+74,EV-0074,Ask the Experts: ABAP Development,Ask the Experts,Virtual,,Online,20251209,20251209,45,444,1,,Community team,,0,0
+75,EV-0075,Ask the Experts: Procurement & Sourcing,Ask the Experts,Virtual,,Online,20251216,20251216,45,595,25,,Community team,,0,0
+76,EV-0076,Webinar: DevOps & Lifecycle Management,Webinar,Virtual,,Online,20251217,20251217,60,923,5,,Champions-led,1,0,0
+77,EV-0077,Utrecht Community Meetup: Data Management & Pipelines,Meetup,In-person,7,Utrecht,20260106,20260106,120,137,15,,Community team,,0,0
+78,EV-0078,Ask the Experts: GRC & Audit Readiness,Ask the Experts,Virtual,,Online,20260108,20260108,45,303,22,,Mentors-led,2,0,0
+79,EV-0079,Graz Community Meetup: Authorizations & Roles,Meetup,In-person,3,Graz,20260109,20260109,120,90,20,,Champions-led,1,0,0
+80,EV-0080,Webinar: Planning & Forecasting,Webinar,Virtual,,Online,20260119,20260119,60,785,11,,Community team,,0,0
+81,EV-0081,Valencia Community Meetup: Upgrades & Patching,Meetup,In-person,10,Valencia,20260127,20260127,120,147,32,,Community team,,0,0
+82,EV-0082,Tel Aviv Community Meetup: Fiori & UI5,Meetup,In-person,23,Tel Aviv,20260128,20260128,120,72,2,,Champions-led,1,0,0
+83,EV-0083,Webinar: DevOps & Lifecycle Management,Webinar,Virtual,,Online,20260129,20260129,60,608,5,,Community team,,0,0
+84,EV-0084,Ask the Experts: Performance & Monitoring,Ask the Experts,Virtual,,Online,20260129,20260129,45,242,31,,Community team,,0,0
+85,EV-0085,Paris Community Meetup: Authorizations & Roles,Meetup,In-person,6,Paris,20260203,20260203,120,100,20,,Champions-led,1,0,0
+86,EV-0086,Helsinki Community Meetup: Data Management & Pipelines,Meetup,In-person,16,Helsinki,20260205,20260205,120,179,15,,Champions-led,1,0,0
+87,EV-0087,Budapest Community Meetup: ABAP Development,Meetup,In-person,20,Budapest,20260206,20260206,120,89,1,,Champions-led,1,0,0
+88,EV-0088,Cologne Community Meetup: Procurement & Sourcing,Meetup,In-person,1,Cologne,20260217,20260217,120,189,25,,Community team,,0,0
+89,EV-0089,Webinar: AI & Machine Learning,Webinar,Virtual,,Online,20260217,20260217,60,744,13,,Community team,,0,0
+90,EV-0090,Paris Community Meetup: GRC & Audit Readiness,Meetup,In-person,6,Paris,20260225,20260225,120,110,22,,Mentors-led,2,0,0
+91,EV-0091,Walldorf Community Meetup: ABAP Development,Meetup,In-person,1,Walldorf,20260303,20260303,120,70,1,,Champions-led,1,0,0
+92,EV-0092,Manchester Community Meetup: Supply Chain & Logistics,Meetup,In-person,4,Manchester,20260312,20260312,120,86,24,,Champions-led,1,0,0
+93,EV-0093,Hamburg Community Meetup: Data Management & Pipelines,Meetup,In-person,1,Hamburg,20260330,20260330,120,107,15,,Champions-led,1,0,0
+94,EV-0094,Athens Hands-on Workshop: Clean Core & Extensibility,Workshop,In-person,12,Athens,20260408,20260408,240,69,3,,Community team,,0,0
+95,EV-0095,Webinar: Business Technology Platform,Webinar,Virtual,,Online,20260415,20260415,60,470,17,,Community team,,0,0
+96,EV-0096,Lagos Community Meetup: ABAP Development,Meetup,In-person,26,Lagos,20260420,20260420,120,65,1,,Community team,,0,0
+97,EV-0097,Ask the Experts: AI & Machine Learning,Ask the Experts,Virtual,,Online,20260422,20260422,45,294,13,,Mentors-led,2,0,0
+98,EV-0098,London Community Meetup: Data Modeling & Semantics,Meetup,In-person,4,London,20260428,20260428,120,78,12,,Champions-led,1,0,0
+99,EV-0099,Webinar: System Conversion & Migration,Webinar,Virtual,,Online,20260505,20260505,60,444,29,,Community team,,0,0
+100,EV-0100,Warsaw Community Meetup: ABAP Development,Meetup,In-person,17,Warsaw,20260506,20260506,120,58,1,,Community team,,0,0
+101,EV-0101,Ask the Experts: API Management,Ask the Experts,Virtual,,Online,20260506,20260506,45,564,9,,Mentors-led,2,0,0
+102,EV-0102,Amsterdam Community Meetup: Planning & Forecasting,Meetup,In-person,7,Amsterdam,20260507,20260507,120,75,11,,Community team,,0,0
+103,EV-0103,Webinar: ABAP Development,Webinar,Virtual,,Online,20260507,20260507,60,717,1,,Community team,,0,0
+104,EV-0104,Utrecht Community Meetup: Generative AI & Agents,Meetup,In-person,7,Utrecht,20260512,20260512,120,74,14,,Champions-led,1,0,0
+105,EV-0105,Webinar: Cloud Landscape & Hosting,Webinar,Virtual,,Online,20260512,20260512,60,516,18,,Community team,,0,0
+106,EV-0106,Ask the Experts: AI & Machine Learning,Ask the Experts,Virtual,,Online,20260513,20260513,45,292,13,,Champions-led,1,0,0
+107,EV-0107,Webinar: Supply Chain & Logistics,Webinar,Virtual,,Online,20260514,20260514,60,494,24,,Champions-led,1,0,0
+108,EV-0108,Berlin Community Meetup: Clean Core & Extensibility,Meetup,In-person,1,Berlin,20260515,20260515,120,92,3,,Champions-led,1,0,0
+109,EV-0109,Webinar: Data Modeling & Semantics,Webinar,Virtual,,Online,20260519,20260519,60,586,12,,Community team,,0,0
+110,EV-0110,Ask the Experts: Planning & Forecasting,Ask the Experts,Virtual,,Online,20260519,20260519,45,462,11,,Mentors-led,2,0,0
+111,EV-0111,Cape Town Community Meetup: Fiori & UI5,Meetup,In-person,25,Cape Town,20260521,20260521,120,95,2,,Community team,,0,0
+112,EV-0112,Webinar: System Conversion & Migration,Webinar,Virtual,,Online,20260521,20260521,60,450,29,,Community team,,0,0
+113,EV-0113,Flagship Business Conference 2026,Flagship Event,In-person,10,Madrid,20260526,20260528,480,0,,,Community team,,0,0
+114,EV-0114,Community Session: ABAP Development (Business Conference 2026),Flagship Session,In-person,10,Madrid,20260526,20260526,45,235,1,113,Community team,,1,0
+115,EV-0115,Community Session: Supply Chain & Logistics (Business Conference 2026),Flagship Session,In-person,10,Madrid,20260526,20260526,45,319,24,113,Champions-led,1,1,0
+116,EV-0116,Community Session: API Management (Business Conference 2026),Flagship Session,In-person,10,Madrid,20260526,20260526,45,280,9,113,Champions-led,1,1,0
+117,EV-0117,Jeddah Community Meetup: System Conversion & Migration,Meetup,In-person,22,Jeddah,20260526,20260526,120,59,29,,Community team,,0,0
+118,EV-0118,Community Session: Performance & Monitoring (Business Conference 2026),Flagship Session,Hybrid,10,Madrid,20260528,20260528,45,351,31,113,Community team,,1,0
+119,EV-0119,Community Session: Fiori & UI5 (Business Conference 2026),Flagship Session,In-person,10,Madrid,20260528,20260528,45,317,2,113,Champions-led,1,1,0
+120,EV-0120,Webinar: Security & Identity,Webinar,Virtual,,Online,20260603,20260603,60,555,21,,Champions-led,1,0,0
+121,EV-0121,Jeddah Community Meetup: Fiori & UI5,Meetup,In-person,22,Jeddah,20260612,20260612,120,107,2,,Community team,,0,0
+122,EV-0122,Cluj-Napoca Hands-on Workshop: Basis & System Administration,Workshop,In-person,19,Cluj-Napoca,20260616,20260616,240,47,30,,Champions-led,1,0,0
+123,EV-0123,Vienna Community Meetup: Planning & Forecasting,Meetup,In-person,3,Vienna,20260617,20260617,120,91,11,,Community team,,0,0
+124,EV-0124,Budapest Community Meetup: Data Modeling & Semantics,Meetup,In-person,20,Budapest,20260618,20260618,120,108,12,,Champions-led,1,0,0
+125,EV-0125,Ask the Experts: Generative AI & Agents,Ask the Experts,Virtual,,Online,20260624,20260624,45,172,14,,Community team,,0,0
+126,EV-0126,Manchester Community Meetup: Generative AI & Agents,Meetup,In-person,4,Manchester,20260625,20260625,120,112,14,,Community team,,0,0
+127,EV-0127,Cologne Community Meetup: Event-Driven Architecture,Meetup,In-person,1,Cologne,20260625,20260625,120,94,7,,Community team,,0,0
+128,EV-0128,Webinar: ABAP Development,Webinar,Virtual,,Online,20260626,20260626,60,601,1,,Champions-led,1,0,0
+129,EV-0129,Barcelona Community Meetup: Business Technology Platform,Meetup,In-person,10,Barcelona,20260703,20260703,120,70,17,,Champions-led,1,0,0
+130,EV-0130,Webinar: Upgrades & Patching,Webinar,Virtual,,Online,20260706,20260706,60,417,32,,Community team,,0,0
+131,EV-0131,Antwerp Community Meetup: GRC & Audit Readiness,Meetup,In-person,8,Antwerp,20260714,20260714,120,131,22,,Community team,,0,0
+132,EV-0132,Webinar: Data Modeling & Semantics,Webinar,Virtual,,Online,20260721,20260721,60,392,12,,Community team,,0,0
+133,EV-0133,Rotterdam Hands-on Workshop: Authorizations & Roles,Workshop,In-person,7,Rotterdam,20260721,20260721,240,62,20,,Mentors-led,2,0,0
+134,EV-0134,Barcelona Hands-on Workshop: Low-Code & Automation,Workshop,In-person,10,Barcelona,20260722,20260722,240,40,4,,Community team,,0,0
+135,EV-0135,Webinar: Analytics & Dashboards,Webinar,Virtual,,Online,20260727,20260727,60,642,10,,Community team,,0,0
+136,EV-0136,Webinar: Data Modeling & Semantics,Webinar,Virtual,,Online,20260729,20260729,60,562,12,,Community team,,0,0
+137,EV-0137,Webinar: Event-Driven Architecture,Webinar,Virtual,,Online,20260729,20260729,60,1039,7,,Community team,,0,0
+138,EV-0138,Webinar: Generative AI & Agents,Webinar,Virtual,,Online,20260805,20260805,60,530,14,,Champions-led,1,0,0
+139,EV-0139,Bucharest Community Meetup: ABAP Development,Meetup,In-person,19,Bucharest,20260812,20260812,120,65,1,,Champions-led,1,0,0
+140,EV-0140,Walldorf Community Meetup: Generative AI & Agents,Meetup,In-person,1,Walldorf,20260910,20260910,120,74,14,,Community team,,0,0
+141,EV-0141,Rome Community Meetup: ABAP Development,Meetup,In-person,9,Rome,20260922,20260922,120,99,1,,Community team,,0,1
