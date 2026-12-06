@@ -128,6 +128,11 @@ Full detail in [docs/methodology.md](docs/methodology.md).
 - **Pseudonymous data**: `member_handle` is a hashed-looking handle and no names or contact details exist in the data, and `data/raw/member.csv` is published as exported. Check you are allowed to publish it before keeping the repository public.
 - **Fonts**: the page asks Google Fonts for Inter and falls back to system fonts offline.
 
+## Licence
+
+The code and documentation are released under the [MIT licence](LICENSE), copyright 2026 Jacob Mathew.
+The data in `data/` comes from the BigQuery dataset P1 and is included only so the analysis can be reproduced. It is not covered by the MIT licence.
+
 ## Tools
 
 BigQuery Standard SQL · Python (pandas, numpy, requests) · plain HTML, CSS and JavaScript with hand-written SVG charts.
