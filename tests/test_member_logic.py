@@ -1,9 +1,9 @@
 """Tests of the pandas logic in scripts/build_processed.py on a SYNTHETIC fixture.
 
-Why this exists: data/raw/member.csv and data/raw/date.csv are not part of the committed snapshot (see README), so
-scripts/verify.py cannot rebuild the member-derived tables here. These tests check the same functions on six invented
-members whose expected results are worked out by hand in the comments. Passing proves the logic does what the metric
-definitions say. It does NOT prove anything about the real Member table: run scripts/verify.py with the full export for that.
+Why this exists: scripts/verify.py shows that the pandas rebuild matches the SQL output on the real data, but it cannot say
+whether either one matches the written metric definitions. These tests run the same functions on six invented members
+whose expected results are worked out by hand in the comments, so the logic is checked against the definitions, with edge
+cases the real data may not contain (a level jump of 2, a version that repeats every field, a partial quarter).
 
 Run:  python -m unittest discover -s tests -v
 """

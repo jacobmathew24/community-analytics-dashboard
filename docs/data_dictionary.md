@@ -43,7 +43,7 @@ Foreign keys were confirmed with an `INFORMATION_SCHEMA` search for the key name
 | version_number | INT64 | 1 or 2. 9,100 first versions, 473 second versions |
 | is_current | INT64 | 1 on the latest version of each member (9,100 rows) |
 | effective_from_date_key | INT64 | start of the version, `YYYYMMDD`. Joins to `Date.date_key` |
-| effective_to_date_key | INT64 | end of the version. Never NULL, including on current rows; not used |
+| effective_to_date_key | INT64 | end of the version: the day before version 2 starts, or `99991231` (open-ended) on current rows. Not used |
 | segment_key | INT64 | values 1 to 5. **No lookup table**, so the dashboard never names a segment |
 | country_key | INT64 | joins to `Country.country_key` |
 | department_key | INT64 | joins to `Department.department_key` |

@@ -9,8 +9,8 @@ Four groups of checks. Each prints PASS, FAIL or SKIP; the exit code is 1 if any
   2. Processed tables   internal consistency (totals that must agree between files) and, from data/raw/event.csv
                         alone, an independent recomputation of every event-derived figure.
   3. Member-derived     a full rebuild of data/processed from data/raw with pandas, compared with the committed
-                        files. Needs data/raw/member.csv and data/raw/date.csv (see README). SKIPPED if absent,
-                        and a SKIP means "not verified", not "fine".
+                        files (which come from the SQL in BigQuery). Needs data/raw/member.csv and date.csv.
+                        SKIPPED if either is absent, and a SKIP means "not verified", not "fine".
   4. Dashboard          dashboard/data.js is exactly what the processed tables produce, and the SQL printed in
                         dashboard/index.html is exactly sql/01 to sql/06.
 """
@@ -182,7 +182,7 @@ def main():
     counts = {s: sum(1 for r in results if r[0] == s) for s in ("PASS", "FAIL", "SKIP")}
     print(f"\n{counts['PASS']} passed, {counts['FAIL']} failed, {counts['SKIP']} skipped")
     if counts["SKIP"]:
-        print("Skipped checks are not verified. Export member.csv and date.csv to run them.")
+        print("Skipped checks are NOT verified. Add data/raw/member.csv and date.csv (scripts/export_from_bigquery.py) to run them.")
     sys.exit(1 if counts["FAIL"] else 0)
 
 

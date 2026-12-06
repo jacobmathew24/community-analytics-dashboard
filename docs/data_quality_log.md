@@ -7,7 +7,7 @@ Everything found while profiling dataset `P1` (`sql/00_data_profiling.sql`), wha
 |---|---|---|---|---|
 | 1 | Member has more rows than members: 9,573 rows, 9,100 distinct `member_id`, 473 second versions | block 4 | Counting rows would overstate members by 5.2% | Count distinct `member_id`; use `is_current = 1` for the current profile |
 | 2 | 2,700 legacy members, all with a version 1 starting 2025-04-01 | block 6 | They did not "join" on the first day of the window | Treated as already present; excluded from new-member counts, included in members at quarter end |
-| 3 | No exit date for members. `effective_to_date_key` is never NULL, even on current rows, so it ends a version, not membership | block 4, column check | Members at quarter end can only rise | Stated on the dashboard; no churn or retention metric is shown |
+| 3 | No exit date for members. `effective_to_date_key` is 99991231 on all 9,100 current rows and the day before version 2 starts on the 473 older rows, so it ends a version, not membership | block 4, column check | Members at quarter end can only rise | Stated on the dashboard; no churn or retention metric is shown |
 | 4 | Q3 2026 is partly loaded: 79 of 92 days (through 2026-09-17) | block 3 | A like-for-like comparison with a closed quarter would be wrong | Shown faded and labelled partial; never compared; headline uses Q2 2026 |
 | 5 | Flagship events have capacity 0; their 15 sessions carry the seats | blocks 8, 9 | Summing capacity over top-level events only would drop 4,388 seats; counting every row as an event would count a flagship and each of its sessions separately | Events counted at top level; seats summed over all rows |
 | 6 | 52 events (all virtual, and only virtual) have no host country | blocks 8, 9; `verify.py` | A country chart cannot place them | Country views use the 73 events that have a host country, and say so |
@@ -23,5 +23,6 @@ Everything found while profiling dataset `P1` (`sql/00_data_profiling.sql`), wha
 
 ## Limits of this repository's snapshot
 
-- `data/raw/member.csv` and `data/raw/date.csv` are not in the snapshot delivered with the first commit (see the README for the one-command export). Until they are added, `verify.py` marks the member and date checks as skipped, not passed. The processed tables for members and dates were produced by the SQL in BigQuery.
-- The six smaller raw tables were compared with BigQuery (row counts and column checksums) when the snapshot was taken.
+- All eight tables are in `data/raw`. Each was compared with the BigQuery table when added: row counts, and for Member (9,573 rows) and Date (548 rows) an MD5 of every value in every column, in key order. Both matched exactly.
+- `data/processed` comes from the SQL run in BigQuery; `scripts/verify.py` rebuilds all seven tables from `data/raw` with pandas and requires an exact match (50 checks, none skipped at the time of writing).
+- Everything is a snapshot taken once. Nothing here reads BigQuery live.

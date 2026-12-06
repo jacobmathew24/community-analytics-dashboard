@@ -76,6 +76,6 @@
 - **Row counts and structure** of the raw tables, e.g. 3 flagship events with capacity 0, 15 sessions each with a parent, virtual events and only virtual events with no host country.
 - **Cross-file totals**: members at quarter end equals legacy plus cumulative joiners; the member cube adds to the same totals; seats by format add to seats; seats by event type equal seats by quarter; organisers add to top-level events.
 - **Independent recomputation** from `data/raw/event.csv`: every event figure in the processed tables, including country shares with BigQuery-style rounding.
-- **Member and date figures**: rebuilt from `data/raw/member.csv` and `date.csv` when those files are present.
+- **Member and date figures**: rebuilt from `data/raw/member.csv` and `date.csv`; every processed table must match the SQL output exactly.
 - **Dashboard**: `dashboard/data.js` must equal what the processed tables generate, and the SQL shown on the page must equal `sql/01` to `sql/06`.
 - **Unit tests** (`tests/`) run the pandas logic on a small invented fixture whose expected answers are worked out by hand.

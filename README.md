@@ -71,29 +71,29 @@ Requires Python 3.9+.
 ```bash
 pip install -r requirements.txt
 
-# 1. Check what is in the repo (works with the files as committed)
+# 1. Check every number: raw tables -> processed tables -> dashboard (50 checks)
 python scripts/verify.py
 python -m unittest discover -s tests -v
 
-# 2. Regenerate the dashboard data from the processed tables, then open dashboard/index.html
-python scripts/build_dashboard_data.py
+# 2. Rebuild everything from the raw tables, then open dashboard/index.html
+python scripts/build_processed.py          # data/raw -> data/processed (pandas)
+python scripts/build_dashboard_data.py     # data/processed -> dashboard/data.js
 ```
 
-### Getting the two person-level and calendar tables
+`verify.py` rebuilds all seven processed tables from the raw CSVs and requires them to match the files produced by the SQL
+in BigQuery. If a required raw file is missing it reports **SKIP**, which means *not verified*, not *passed*.
 
-`data/raw/member.csv` (9,573 rows) and `data/raw/date.csv` (548 rows) are exported the same way as the other tables.
-To export all eight tables from your own BigQuery project:
+### Refreshing the raw data from BigQuery
+
+All eight raw tables are already in `data/raw`. To pull a fresh export from your own BigQuery project instead:
 
 ```bash
 gcloud auth login
 python scripts/export_from_bigquery.py --project YOUR_PROJECT_ID     # dataset P1, location US by default
-python scripts/build_processed.py                                     # rebuild data/processed from raw
+python scripts/build_processed.py
 python scripts/build_dashboard_data.py
-python scripts/verify.py                                              # now also verifies the member and date figures
+python scripts/verify.py
 ```
-
-Without those two files `verify.py` reports the member and date checks as **SKIP**, which means *not verified*,
-not *passed*. See [Limits](#limits).
 
 To re-run the SQL itself, paste any file from `sql/` into the BigQuery console with the project selected; each file's header
 names the CSV it produces.
@@ -122,10 +122,10 @@ Full detail in [docs/methodology.md](docs/methodology.md).
 ## Limits
 
 - **Snapshot**: data is loaded through 17 Sep 2026; Q3 2026 is partial.
-- **Member and date tables**: the committed snapshot does not include `member.csv` and `date.csv` until you export them (above). The member-derived tables in `data/processed` come from the SQL run in BigQuery. The pandas rebuild of those tables is tested on a small invented fixture, and on the real data only once you add the two files and run `verify.py`.
+- **Two routes, one answer**: `data/processed` comes from the SQL run in BigQuery. The pandas rebuild from `data/raw` reproduces every table exactly, and `tests/` also checks the pandas logic on a small invented fixture.
 - **No lookups for level, segment or topic**, so levels appear as raw keys.
 - **Capacity is not attendance**: nothing in the data records who attended.
-- **Pseudonymous data**: `member_handle` is a hashed-looking handle and no names or contact details exist in the data, but check you may publish the member export before adding `member.csv` to a public repository.
+- **Pseudonymous data**: `member_handle` is a hashed-looking handle and no names or contact details exist in the data, and `data/raw/member.csv` is published as exported. Check you are allowed to publish it before keeping the repository public.
 - **Fonts**: the page asks Google Fonts for Inter and falls back to system fonts offline.
 
 ## Tools
