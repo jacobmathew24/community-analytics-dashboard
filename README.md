@@ -5,8 +5,9 @@ export the data, rebuild the numbers independently in Python, and ship a dashboa
 
 ![Dashboard, desktop](docs/img/dashboard-desktop.jpg)
 
-**Open the dashboard:** `dashboard/index.html` (double-click it, or use GitHub Pages: Settings → Pages → deploy from the `main` branch, root folder).
-It is one HTML file plus `data.js`. No build step and no server needed.
+**Live dashboard:** https://jacobmathew24.github.io/community-analytics-dashboard/
+
+Or open `dashboard/index.html` from a clone (double-click it). It is one HTML file plus `data.js`, with no build step and no server.
 
 ## Screenshots
 
